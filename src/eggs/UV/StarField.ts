@@ -29,6 +29,7 @@
  */
 
 import { Colors } from "../../Colors";
+import { type AbsStarField } from "../UVB/AbsStarField";
 const { random, trunc } = Math;
 
 const NUM_STARS = 34; // Build.VERSION_CODES.UPSIDE_DOWN_CAKE
@@ -36,7 +37,7 @@ const NUM_PLANES = 2;
 export const MIN_WARP = 1;
 export const MAX_WARP = 10; // after all these years
 
-export class Starfield {
+export class Starfield implements AbsStarField {
     private readonly mStars: number[] = Array(NUM_STARS * 4).fill(0);
     private mVx: number;
     private mVy: number;
@@ -48,6 +49,10 @@ export class Starfield {
     private mSpaceY = 0;
     private mSpaceW = 0;
     private mSpaceH = 0;
+    private mBoundX = 0;
+    private mBoundY = 0;
+    private mBoundW = 0;
+    private mBoundH = 0;
     private mWarp: number = 1;
 
     private mBuffer: number;
@@ -67,6 +72,10 @@ export class Starfield {
     onBoundsChange(x: number, y: number, w: number, h: number) {
         this.mBuffer = this.mSize * NUM_PLANES * 2 * MAX_WARP;
         const intBuffer = trunc(this.mBuffer);
+        this.mBoundX = x;
+        this.mBoundY = y;
+        this.mBoundW = w;
+        this.mBoundH = h;
         this.mSpaceX = x - intBuffer;
         this.mSpaceY = y - intBuffer;
         this.mSpaceW = (w += 2 * intBuffer);
@@ -92,7 +101,7 @@ export class Starfield {
         const inWarp = this.mWarp > 1;
 
         canvas.fillStyle = Colors.Black;
-        canvas.fillRect(this.mSpaceX, this.mSpaceY, this.mSpaceW, this.mSpaceH); // 0xFF16161D);
+        canvas.fillRect(this.mBoundX, this.mBoundY, this.mBoundW, this.mBoundH); // 0xFF16161D);
 
         canvas.save();
         if (this.mDt > 0 && this.mDt < 1000) {

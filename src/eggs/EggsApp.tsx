@@ -23,12 +23,13 @@ const eggMap = {
     [VERSION_CODES.KITKAT]: "KitKat",
     [VERSION_CODES.UPSIDE_DOWN_CAKE]: "UpsideDownCake",
     [VERSION_CODES.VANILLA_ICE_CREAM]: "VanillaIceCream",
-    [VERSION_CODES.BAKLAVA]: "Baklava",
+    [VERSION_CODES.BAKLAVA]: "BaklavaPlatLogo",
 }
 
 const iframeMap = {
     "UpsideDownCake": "/eggs/UpsideDownCake/PlatLogoActivity.html",
     "VanillaIceCream": "/eggs/VanillaIceCream/PlatLogoActivity.html",
+    "BaklavaPlatLogo": "/eggs/Baklava/PlatLogoActivity.html",
     "UpsideDownCakePlayer": "/player.html",
     "VanillaIceCreamPlayer": "/player15.html",
     "Baklava": "/player15.html#is16=1",
@@ -45,6 +46,7 @@ const iframeNoOverlayList = new Set([
     "UpsideDownCakePlayer",
     "VanillaIceCreamPlayer",
     "Baklava",
+    "BaklavaPlatLogo",
     "Nyandroid",
 ]);
 
@@ -54,6 +56,7 @@ const TITLE_SUFFIX = " - landroid.js.org";
 const titleMap = {
     "UpsideDownCake": "Landroid" + TITLE_SUFFIX,
     "VanillaIceCream": "Landroid" + TITLE_SUFFIX,
+    "BaklavaPlatLogo": "Landroid" + TITLE_SUFFIX,
     "UpsideDownCakePlayer": "LAndroid 14(U) Easter Egg Simulator",
     "VanillaIceCreamPlayer": "LAndroid 15(V) Easter Egg Simulator",
     "Baklava": "LAndroid 16(Baklava) Easter Egg Simulator",
@@ -67,6 +70,7 @@ const titleMap = {
 const iframe3List = new Set([
     "UpsideDownCakePlayer",
     "VanillaIceCreamPlayer",
+    "Baklava",
     "Nyandroid",
 ]);
 
@@ -136,6 +140,7 @@ const switchToEgg = (name: string | null, setLoad: (loading: boolean) => void, s
                     } catch (e) {
                         console.error(e);
                     }
+                    iframe.focus({ preventScroll: true });
                 }
                 iframe.onerror = (e) => {
                     setLoad(false);

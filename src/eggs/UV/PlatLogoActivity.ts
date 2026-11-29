@@ -29,9 +29,9 @@
  */
 
 import { lerp } from "../../MathHelpers";
-import { MAX_WARP, MIN_WARP, Starfield } from "./StarField";
+import { type AbsStarField } from "../UVB/AbsStarField";
 const { min, random, round, trunc } = Math;
-const { clearTimeout, postMessage, requestAnimationFrame, setTimeout } = window;
+const { clearTimeout, requestAnimationFrame, setTimeout } = window;
 
 let setHashEnabled = false;
 
@@ -43,12 +43,11 @@ onmessage = (e: MessageEvent) => {
     }
 }
 
-export default (url: string) => {
+export default (url: string, minWarp: number, maxWarp: number, Starfield: new (size: number) => AbsStarField) => {
     const LAUNCH_TIME = 5000;
 
     const canvas = document.querySelector("canvas")!;
     const content = document.querySelector("img")!;
-    const div = document.querySelector("div")!;
     const ctx = canvas.getContext("2d")!;
     let isPressed = false;
     let mLaunchNextStage = -1;
@@ -126,7 +125,7 @@ export default (url: string) => {
     canvas.addEventListener("keydown", onTouch);
     canvas.addEventListener("keyup", onTouch);
     content.addEventListener("pointercancel", onTouch);
-    content.addEventListener("contextmenu", e => e.preventDefault());
+    content.addEventListener("contextmenu", e => { if (!e.shiftKey) e.preventDefault() });
 
     function drawStarfield() {
         mStarfield.draw(ctx);
@@ -156,10 +155,10 @@ export default (url: string) => {
         if (mWarpAnim !== -1) {
             const animDt = time - mWarpAnim;
             const percent = min(animDt / LAUNCH_TIME, 1);
-            mStarfield.setWarp(lerp(MIN_WARP, MAX_WARP, percent));
+            mStarfield.setWarp(lerp(minWarp, maxWarp, percent));
         }
         mStarfield.update(dt);
-        const warpFrac = (mStarfield.getWarp() - MIN_WARP) / (MAX_WARP - MIN_WARP);
+        const warpFrac = (mStarfield.getWarp() - minWarp) / (maxWarp - minWarp);
         content.style.transform =
             "translate(" +
             (random() * warpFrac * 5 * devicePixelRatio) + "px," +

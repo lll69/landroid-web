@@ -22,6 +22,7 @@ export default {
     "eggs/KitKat/main": "./src/eggs/KitKat/main.ts",
     "eggs/UpsideDownCake/PlatLogoActivity": "./src/eggs/UpsideDownCake/PlatLogoActivity.ts",
     "eggs/VanillaIceCream/PlatLogoActivity": "./src/eggs/VanillaIceCream/PlatLogoActivity.ts",
+    "eggs/Baklava/PlatLogoActivity": "./src/eggs/Baklava/PlatLogoActivity.ts",
   },
   module: {
     rules: [
