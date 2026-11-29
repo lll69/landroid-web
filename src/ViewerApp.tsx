@@ -597,7 +597,7 @@ const AppContent = ({ setTheme }: { setTheme: (_: number) => void }) => {
             <Box>
                 <p>
                     <b>Easter egg content on {date.format("L")}:</b>
-                    <Button sx={{ margin: "0 8px" }} variant="contained" onClick={() => setShowDialog(true)}>Play Online</Button>
+                    <Button sx={{ margin: "0 8px", display: useUniverse17 ? "none" : undefined }} variant="contained" onClick={() => setShowDialog(true)}>Play Online</Button>
                     <br />Initial Position: <b>{universe.ship.pos.str()}</b>
                     <br />Number of planets: <b>{count}</b>
                 </p>
