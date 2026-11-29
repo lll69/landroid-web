@@ -10,6 +10,7 @@ import { VisibleUniverse15 } from './VisibleUniverse15';
 import { Namer15 } from './Namer15';
 import { Planet, Star, StarClass, StarClassNames } from './Universe';
 import { setLogEnabled } from './Debug';
+import { Namer17 } from './Namer17';
 
 type StarColor = "Star_O" | "Star_B" | "Star_A" | "Star_F" | "Star_G" | "Star_K" | "Star_M";
 
@@ -102,6 +103,7 @@ const initialDate = computeInitialDate();
 const minDate = moment("2020-01-01");
 const universeMap = new Map<number, VisibleUniverse15>();
 let lastYear = 0, lastMonth = 0;
+let useUniverse17 = false;
 
 setLogEnabled(false);
 
@@ -163,6 +165,12 @@ const momentToSeed = (moment: Moment) => {
     return moment.year() * 10000 + moment.month() * 100 + moment.date();
 }
 
+const newUniverse = (seed: bigint) => {
+    const universe = new VisibleUniverse15(useUniverse17 ? new Namer17() : new Namer15(), BigInt(seed));
+    universe.initRandom();
+    return universe;
+};
+
 const getUniverse: ((moment: Moment) => VisibleUniverse15) = moment => {
     const year = moment.year();
     const month = moment.month();
@@ -173,9 +181,11 @@ const getUniverse: ((moment: Moment) => VisibleUniverse15) = moment => {
     }
     const seed = year * 10000 + month * 100 + moment.date();
     let cached = universeMap.get(seed);
+    if (cached && useUniverse17 != (cached.namer instanceof Namer17)) {
+        cached = undefined;
+    }
     if (!cached) {
-        cached = new VisibleUniverse15(new Namer15(), BigInt(seed));
-        cached.initRandom();
+        cached = newUniverse(BigInt(seed));
         universeMap.set(seed, cached);
     }
     return cached;
@@ -209,8 +219,8 @@ const PlanetCard = ({ planet, index, count, color, truncate }:
             <CardHeader
                 avatar={
                     <Avatar
-                        sx={{ bgcolor: color + ".main", color: color + ".contrastText", transition: colorTransitionStr }}
-                        style={color === "Star_F" ? borderedStyle : undefined}>
+                        sx={{ bgcolor: useUniverse17 ? undefined : (color + ".main"), color: useUniverse17 ? undefined : (color + ".contrastText"), transition: colorTransitionStr }}
+                        style={useUniverse17 ? { border: "2px solid " + planet.color } : color === "Star_F" ? borderedStyle : undefined}>
                         {String(index + 1)}
                     </Avatar>
                 }
@@ -429,8 +439,7 @@ const FindPart = ({ topRef, findRef }: { topRef: React.RefObject<HTMLElement>, f
         for (let base = 202; base <= 209; base++) {
             const seed = BigInt(base * 100000 + value);
             if (computeDateByHashOrNull("#" + seed) != null) {
-                const universe = new VisibleUniverse15(new Namer15(), BigInt(seed));
-                universe.initRandom();
+                const universe = newUniverse(BigInt(seed));
                 universes.push(universe);
             }
         }
@@ -461,7 +470,7 @@ const FindPart = ({ topRef, findRef }: { topRef: React.RefObject<HTMLElement>, f
             <Typography variant="h5" component="p" sx={{ margin: "0.4em 0" }}>↓ ENTER INFO BELOW TO FIND A DAY ↓</Typography>
             <p>
                 Fill in the information based on the first line on the screen, e.g.<br />
-                STAR: Lollipop Penultima (<b>VIC-60001</b>)
+                STAR: Lollipop Penultima (<b>{useUniverse17 ? "17" : "VIC"}-60001</b>)
             </p>
             <Card sx={{ borderRadius: "16px", display: "inline-block" }}>
                 <Box sx={{ display: "inline-flex", flexDirection: "row", padding: "0 8px", alignItems: "center" }}>
@@ -474,10 +483,10 @@ const FindPart = ({ topRef, findRef }: { topRef: React.RefObject<HTMLElement>, f
                             onChange: onPrefixSelect,
                         }}>
                         <MenuItem value="choose">Select Prefix</MenuItem>
-                        <MenuItem value="udc">UDC-</MenuItem>
-                        <MenuItem value="vic">VIC-</MenuItem>
-                        <MenuItem value="16">16-</MenuItem>
-                        <MenuItem value="17" disabled>17- (Unsupported)</MenuItem>
+                        <MenuItem value="udc" disabled={useUniverse17}>UDC-{!useUniverse17 ? "" : " (Unsupported)"}</MenuItem>
+                        <MenuItem value="vic" disabled={useUniverse17}>VIC-{!useUniverse17 ? "" : " (Unsupported)"}</MenuItem>
+                        <MenuItem value="16" disabled={useUniverse17}>16-{!useUniverse17 ? "" : " (Unsupported)"}</MenuItem>
+                        <MenuItem value="17" disabled={!useUniverse17}>17-{useUniverse17 ? "" : " (Unsupported)"}</MenuItem>
                         <MenuItem value="other">Other (Might not match)</MenuItem>
                     </TextField>
                     <TextField
@@ -542,9 +551,9 @@ const AppContent = ({ setTheme }: { setTheme: (_: number) => void }) => {
         setDate(date);
         setTheme(getUniverse(date).star.cls);
         if (date === todayDate) {
-            document.title = "LAndroid 14/15/16 Easter Egg Planet Viewer";
+            document.title = (useUniverse17 ? "17Preview" : "LAndroid 14/15/16") + " Easter Egg Planet Viewer";
         } else {
-            document.title = `Day ${date.format("L")} - LAndroid 14/15/16 Easter Egg Planet Viewer`;
+            document.title = `Day ${date.format("L")} - ${useUniverse17 ? "17Preview" : "LAndroid 14/15/16"} Easter Egg Planet Viewer`;
         }
     }, []);
     React.useEffect(() => setDateWithThemeAndTitle(date), []);
@@ -612,9 +621,10 @@ const AppContent = ({ setTheme }: { setTheme: (_: number) => void }) => {
     );
 }
 
-export default ({ P }: { P?: boolean }) => {
+export default ({ P, is17 }: { P?: boolean, is17?: boolean }) => {
     const darkMode = P || useMediaQuery("(prefers-color-scheme: dark)");
     const [themeIndex, setThemeIndex] = React.useState(initialStarClass as number);
+    useUniverse17 = !!is17;
     return (
         <ThemeProvider theme={P ? themeDark : (darkMode ? themesDark : themes)[themeIndex]}>
             <CssBaseline />
@@ -622,7 +632,7 @@ export default ({ P }: { P?: boolean }) => {
                 <AppBar>
                     <Toolbar sx={{ bgcolor: darkMode ? undefined : "primary.main", transition: colorTransitionStr }}>
                         <Typography variant="h6" component="h1">
-                            LAndroid Easter Egg Planet Viewer
+                            {useUniverse17 ? "17Preview" : "LAndroid"} Easter Egg Planet Viewer
                         </Typography>
                     </Toolbar>
                 </AppBar>
@@ -631,10 +641,10 @@ export default ({ P }: { P?: boolean }) => {
             <Container>
                 <Box sx={{ my: 2 }}>
                     <p>
-                        View the daily planets of LAndroid Easter Egg (Android 14/15/16 Easter Egg), including the names, types, and total numbers of stars and planets.
-                        You can also view the content for past or future days, and play LAndroid Easter Egg for specific days.
+                        View the daily planets of {useUniverse17 ? "17Preview Easter Egg" : "LAndroid Easter Egg (Android 14/15/16 Easter Egg)"}, including the names, types, and total numbers of stars and planets.
+                        You can also view the content for past or future days{useUniverse17 ? "" : ", and play LAndroid Easter Egg for specific days"}.
                     </p>
-                    <p>We use the generation algorithm from the original Easter Egg, but the content cannot be guaranteed to match the original.</p>
+                    <p>We use the generation algorithm from the original Easter Egg, but the content cannot be guaranteed to match the original. This project is not affiliated with Android or Google.</p>
                     <center>
                         <Typography variant="h5" component="p" gutterBottom>↓ SELECT A DATE BELOW TO VIEW THE CONTENT ↓</Typography>
                     </center>

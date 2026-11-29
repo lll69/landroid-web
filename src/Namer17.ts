@@ -15,8 +15,9 @@
  * limitations under the License.
  */
 
+import { NamerConst } from "./Namer";
 import { Namer15 } from "./Namer15";
-import { Bag } from "./Randomness";
+import { Bag, RandomTable } from "./Randomness";
 
 export class Namer17 extends Namer15 {
     readonly planetDescriptors = new Bag([
@@ -365,4 +366,13 @@ export class Namer17 extends Namer15 {
         "cells",
         "agents",
     ]);
+
+    readonly planetTable = new RandomTable([[0.75, this.planetDescriptors], [0.25, this.anyDescriptors]]);
+
+    readonly lifeTable = new RandomTable([[0.75, this.lifeDescriptors], [0.25, this.anyDescriptors]]);
+
+    readonly constellationsTable =
+        new RandomTable([[NamerConst.RARE_PROB, this.constellationsRare], [1 - NamerConst.RARE_PROB, this.constellations]]);
+
+    readonly atmoTable = new RandomTable([[0.75, this.atmoDescriptors], [0.25, this.anyDescriptors]]);
 }

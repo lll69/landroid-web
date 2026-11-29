@@ -31,7 +31,7 @@
 import { ARandom } from "@thi.ng/random";
 import { Bag, RandomTable } from "./Randomness"
 
-const enum NamerConst {
+export const enum NamerConst {
     SUFFIX_PROB = 0.75,
     LETTER_PROB = 0.3,
     NUMBER_PROB = 0.3,

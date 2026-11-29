@@ -8,26 +8,26 @@ import { Backdrop, CircularProgress, Link } from '@mui/material';
 const manifest = JSON.parse(argv[2]);
 const result: string[][] = [];
 
-function renderViewer() {
+function renderViewer(outputName: string, is17: boolean, titlePrefix: string, descPart: string, scriptName: string) {
     const html = "<!DOCTYPE html>\n" + renderToString(
         <html>
             <head>
                 <meta httpEquiv="content-type" content="text/html; charset=utf-8" />
                 <meta name="viewport" content="width=device-width,initial-scale=1" />
-                <title>LAndroid 14/15/16 Easter Egg Planet Viewer</title>
+                <title>{titlePrefix} Easter Egg Planet Viewer</title>
                 <link rel="shortcut icon" type="image/svg+xml" href="favicon.svg" />
-                <meta name="description" content="Check the daily content of LAndroid Easter Egg (Android 14 and Android 15/16 Easter Egg), including the names, types, and total numbers of stars and planets. You can also view the content for past or future days." />
+                <meta name="description" content={`Check the daily content of ${descPart}, including the names, types, and total numbers of stars and planets. You can also view the content for past or future days.`} />
             </head>
             <body>
                 <div id="root">
-                    <ViewerApp P />
+                    <ViewerApp P is17={is17} />
                     <noscript><center>You need to enable JavaScript to run this app.</center></noscript>
                 </div>
-                {(manifest.viewer as string[]).map(src => <script src={src}></script>)}
+                {(manifest[scriptName] as string[]).map(src => <script src={src}></script>)}
             </body>
         </html>
     );
-    result.push(["viewer.html", html]);
+    result.push([outputName, html]);
 }
 
 function renderEggsApp() {
@@ -204,7 +204,8 @@ function render404() {
 }
 
 function main() {
-    renderViewer();
+    renderViewer("viewer.html", false, "LAndroid 14/15/16", "LAndroid Easter Egg (Android 14 and Android 15/16 Easter Egg)", "viewer");
+    renderViewer("viewer17.html", true, "17Preview", "17Preview Easter Egg", "viewer17");
     renderEggsApp();
     renderPlayer();
     renderPlayer15();

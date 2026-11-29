@@ -82,15 +82,6 @@ export interface Removable {
     canBeRemoved(): boolean;
 }
 
-function colorHsv(h: number, s: number, v: number) {
-    const color = SkHSVToColor(255, [h, s, v]);
-    return "rgba(" +
-        ((color >>> 16) & 0xff) + "," +
-        ((color >>> 8) & 0xff) + "," +
-        ((color) & 0xff) + "," +
-        (((color >>> 24) & 0xff) / 0xff) + ")";
-}
-
 export class Planet extends Body {
     readonly orbitCenter: Vec2;
     radius: number;
@@ -235,7 +226,7 @@ export class Universe extends Simulator {
                 radius,
                 Vec2_makeWithAngleMag(Vec2.Zero(), thisPlanetFrac * PI * 2, orbitRadius).addSelf(this.star.pos),
                 speed,
-                (this.namer instanceof Namer17) ? colorHsv(thisPlanetFrac * 360, 1, 1) : Colors.Eigengrau4
+                Colors.Eigengrau4
             );
             LOG && console.log(
                 "Landroid",
@@ -291,7 +282,7 @@ export class Universe extends Simulator {
                 radius,
                 Vec2_makeWithAngleMag(Vec2.Zero(), this.rngForInit.float() * PI * 2, orbitRadius).addSelf(this.star.pos),
                 speed,
-                (this.namer instanceof Namer17) ? colorHsv((radius % 360), 0.75, 1) : Colors.Eigengrau4
+                Colors.Eigengrau4
             );
             LOG && console.log(
                 "Landroid",

@@ -15,6 +15,7 @@ export default {
     player: "./src/player.ts",
     player15: "./src/player15.ts",
     viewer: "./src/viewer.tsx",
+    viewer17: "./src/viewer17.tsx",
     "eggs/index": "./src/eggs/index.tsx",
     "eggs/IceCreamSandwich/PlatLogoActivity": "./src/eggs/IceCreamSandwich/PlatLogoActivity.ts",
     "eggs/IceCreamSandwich/Nyandroid": "./src/eggs/IceCreamSandwich/Nyandroid.ts",

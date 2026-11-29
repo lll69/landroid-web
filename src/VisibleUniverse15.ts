@@ -41,12 +41,23 @@ import { Landing, Planet, Spacecraft, Spark, SparkStyle, Star, StarClass, StarCl
 import { Landing15, Spacecraft15 } from "./Universe15";
 import { Vec2, Vec2_angle, Vec2_copy, Vec2_makeWithAngleMag } from "./Vec2";
 import { VisibleUniverse, ZoomedDrawScope } from "./VisibleUniverse";
+import { SkHSVToColor } from "./eggs/shared/SkColor";
+import { Namer17 } from "./Namer17";
 
 const solveSimulator = Simulator.prototype.solveAll;
 
 const PI = Math.PI;
 const abs = Math.abs;
 const sqrt = Math.sqrt;
+
+function colorHsv(h: number, s: number, v: number) {
+    const color = SkHSVToColor(255, [h, s, v]);
+    return "rgba(" +
+        ((color >>> 16) & 0xff) + "," +
+        ((color >>> 8) & 0xff) + "," +
+        ((color) & 0xff) + "," +
+        (((color >>> 24) & 0xff) / 0xff) + ")";
+}
 
 export class ZoomedDrawScope15 extends ZoomedDrawScope {
     readonly spaceshipLegs = parseSvgPathData("\nM-7   -6.5\nl-3.5  0\nl-1   -2\nl 0    4\nl 1   -2\nZ\nM-7    6.5\nl-3.5  0\nl-1   -2\nl 0    4\nl 1   -2\nZ\n")
@@ -209,7 +220,7 @@ export class VisibleUniverse15 extends VisibleUniverse {
                 radius,
                 Vec2_makeWithAngleMag(Vec2.Zero(), thisPlanetFrac * PI * 2, orbitRadius).addSelf(this.star.pos),
                 speed,
-                Colors.Eigengrau4
+                (this.namer instanceof Namer17) ? colorHsv(thisPlanetFrac * 360, 1, 1) : Colors.Eigengrau4
             );
             LOG && console.log(
                 "Landroid",
@@ -265,7 +276,7 @@ export class VisibleUniverse15 extends VisibleUniverse {
                 radius,
                 Vec2_makeWithAngleMag(Vec2.Zero(), this.rngForInit.float() * PI * 2, orbitRadius).addSelf(this.star.pos),
                 speed,
-                Colors.Eigengrau4
+                (this.namer instanceof Namer17) ? colorHsv((radius % 360), 0.75, 1) : Colors.Eigengrau4
             );
             LOG && console.log(
                 "Landroid",
@@ -320,6 +331,11 @@ export class VisibleUniverse15 extends VisibleUniverse {
                         //                        vDiff < 100f
                     ) {
                         const landing = new Landing15(this.ship, planet, a, (this.namer as Namer15).describeActivity(this.rng, planet));
+                        if (this.ship.thrust.mag() != 0) {
+                            // kill the power
+                            // If the thrust is too low, the spacecraft may enter the interior of the planet
+                            this.ship.thrust.x = this.ship.thrust.y = 0;
+                        }
                         this.ship.landing = landing;
                         Vec2_copy(this.ship.velocity, planet.velocity);
                         this.addConstraint(landing);
