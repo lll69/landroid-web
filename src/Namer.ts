@@ -39,7 +39,7 @@ const enum NamerConst {
 }
 
 export class Namer {
-    private readonly planetDescriptors = new Bag([
+    readonly planetDescriptors = new Bag([
         "Earthy",
         "Swamp",
         "Frozen",
@@ -73,7 +73,7 @@ export class Namer {
         "Bucolic"
     ]);
 
-    private readonly lifeDescriptors = new Bag([
+    readonly lifeDescriptors = new Bag([
         "Aggressive",
         "Passive-aggressive",
         "Shy",
@@ -125,7 +125,7 @@ export class Namer {
         "Bonsai"
     ]);
 
-    private readonly anyDescriptors = new Bag([
+    readonly anyDescriptors = new Bag([
         "Silly",
         "Dangerous",
         "Vast",
@@ -204,7 +204,7 @@ export class Namer {
         "Impossible"
     ]);
 
-    private readonly atmoDescriptors = new Bag([
+    readonly atmoDescriptors = new Bag([
         "Toxic",
         "Breathable",
         "Radioactive",
@@ -233,7 +233,7 @@ export class Namer {
         "Soup"
     ]);
 
-    private readonly planetTypes = new Bag([
+    readonly planetTypes = new Bag([
         "planet",
         "planetoid",
         "moon",
@@ -256,7 +256,7 @@ export class Namer {
         "ploonet"
     ]);
 
-    private readonly constellations = new Bag([
+    readonly constellations = new Bag([
         "Aries",
         "Taurus",
         "Gemini",
@@ -307,7 +307,7 @@ export class Namer {
         "Dread"
     ]);
 
-    private readonly constellationsRare = new Bag([
+    readonly constellationsRare = new Bag([
         "Jandycane",
         "Zombiegingerbread",
         "Astro",
@@ -329,7 +329,7 @@ export class Namer {
         "Nrp"
     ]);
 
-    private readonly suffixes = new Bag([
+    readonly suffixes = new Bag([
         "Alpha",
         "Beta",
         "Gamma",
@@ -371,7 +371,7 @@ export class Namer {
         "Plus"
     ]);
 
-    private readonly suffixesRare = new Bag([
+    readonly suffixesRare = new Bag([
         "Serif",
         "Sans",
         "Oblique",
@@ -386,18 +386,18 @@ export class Namer {
         "Con Carne",
     ]);
 
-    private readonly planetTable = new RandomTable([[0.75, this.planetDescriptors], [0.25, this.anyDescriptors]]);
+    readonly planetTable = new RandomTable([[0.75, this.planetDescriptors], [0.25, this.anyDescriptors]]);
 
-    private readonly lifeTable = new RandomTable([[0.75, this.lifeDescriptors], [0.25, this.anyDescriptors]]);
+    readonly lifeTable = new RandomTable([[0.75, this.lifeDescriptors], [0.25, this.anyDescriptors]]);
 
-    private readonly constellationsTable =
+    readonly constellationsTable =
         new RandomTable([[NamerConst.RARE_PROB, this.constellationsRare], [1 - NamerConst.RARE_PROB, this.constellations]]);
 
-    private readonly suffixesTable = new RandomTable([[NamerConst.RARE_PROB, this.suffixesRare], [1 - NamerConst.RARE_PROB, this.suffixes]]);
+    readonly suffixesTable = new RandomTable([[NamerConst.RARE_PROB, this.suffixesRare], [1 - NamerConst.RARE_PROB, this.suffixes]]);
 
-    private readonly atmoTable = new RandomTable([[0.75, this.atmoDescriptors], [0.25, this.anyDescriptors]]);
+    readonly atmoTable = new RandomTable([[0.75, this.atmoDescriptors], [0.25, this.anyDescriptors]]);
 
-    private readonly delimiterTable =
+    readonly delimiterTable =
         new RandomTable([
             [15, " "],
             [3, "-"],

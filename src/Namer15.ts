@@ -34,7 +34,7 @@ import { Bag } from "./Randomness";
 import { Planet } from "./Universe";
 
 export class Namer15 extends Namer {
-    private readonly activities = new Bag([
+    readonly activities = new Bag([
         "refueling",
         "sightseeing",
         "vacationing",
@@ -60,7 +60,7 @@ export class Namer15 extends Namer {
         "bottling {atmo}"
     ]);
 
-    private readonly floraGenericPlurals = new Bag([
+    readonly floraGenericPlurals = new Bag([
         "flora",
         "plants",
         "flowers",
@@ -71,7 +71,7 @@ export class Namer15 extends Namer {
         "cells"
     ]);
 
-    private readonly faunaGenericPlurals = new Bag([
+    readonly faunaGenericPlurals = new Bag([
         "fauna",
         "animals",
         "locals",
@@ -83,7 +83,7 @@ export class Namer15 extends Namer {
         "cells"
     ]);
 
-    private readonly atmoGenericPlurals = new Bag([
+    readonly atmoGenericPlurals = new Bag([
         "air",
         "atmosphere",
         "clouds",
@@ -91,7 +91,7 @@ export class Namer15 extends Namer {
         "gases"
     ]);
 
-    private readonly TEMPLATE_REGEX = /{(flora|fauna|planet|atmo)}/;
+    readonly TEMPLATE_REGEX = /{(flora|fauna|planet|atmo)}/;
 
     floraPlural(rng: ARandom): string {
         return this.floraGenericPlurals.pull(rng);
