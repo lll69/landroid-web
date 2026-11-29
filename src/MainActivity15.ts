@@ -98,12 +98,14 @@ function toLocalPx(sz: number): number {
 function Telemetry(universe: VisibleUniverse, autopilot: Autopilot15,
     topText: HTMLElement, bottomText: HTMLElement,
     topContainer: HTMLElement, bottomContainer: HTMLElement,
-    autopilotText: HTMLElement) {
+    autopilotText: HTMLElement, canvasElement: HTMLElement) {
     let topVisible = false;
     let bottomVisible = false;
     let startMillis = -1;
+    let topTextSize = 9;
     const topTextNode = document.createTextNode("");
     topText.appendChild(topTextNode);
+    topText.style.fontSize = topText.style.lineHeight = topTextSize + "px";
     const bottomTextNode = document.createTextNode("");
     bottomText.appendChild(bottomTextNode);
     const autopilotTextNode = document.createTextNode("");
@@ -185,6 +187,13 @@ function Telemetry(universe: VisibleUniverse, autopilot: Autopilot15,
         bottomString += "POS: " + ship.pos.str() + "\n";
         bottomString += "VEL: " + ship.velocity.mag().toFixed(0);
         bottomTextNode.textContent = bottomString;
+
+        if (topTextSize > 8) {
+            if (topText.clientHeight + bottomText.clientHeight > canvasElement.clientHeight) {
+                topTextSize = 8;
+                topText.style.fontSize = topText.style.lineHeight = topTextSize + "px";
+            }
+        }
     }
 }
 
@@ -335,7 +344,8 @@ export function setDisableSmoothZoom(newValue: boolean) {
 }
 
 export function MainActivity15(topText: HTMLElement, bottomText: HTMLElement,
-    topContainer: HTMLElement, bottomContainer: HTMLElement, autopilotText: HTMLElement) {
+    topContainer: HTMLElement, bottomContainer: HTMLElement,
+    autopilotText: HTMLElement, canvasElement: HTMLElement) {
     const universe = new VisibleUniverse15(new Namer15(), randomSeed());
     const zoomedDrawScope = new ZoomedDrawScope15();
 
@@ -383,7 +393,7 @@ export function MainActivity15(topText: HTMLElement, bottomText: HTMLElement,
     );
     const autopilot = new Autopilot15(universe.ship as Spacecraft15, universe);
     const flightStickDraw = flightStick.draw;
-    const telemetry = Telemetry(universe, autopilot, topText, bottomText, topContainer, bottomContainer, autopilotText);
+    const telemetry = Telemetry(universe, autopilot, topText, bottomText, topContainer, bottomContainer, autopilotText, canvasElement);
     const ship = universe.ship as Spacecraft15;
     ship.autopilot = autopilot;
     universe.addEntity(autopilot);

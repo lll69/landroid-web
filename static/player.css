@@ -104,7 +104,6 @@ body {
 }
 
 .autopilot-button {
-    padding: 8px;
     position: fixed;
     bottom: 8px;
     right: 8px;
@@ -115,8 +114,8 @@ body {
     user-select: none;
     -moz-user-select: none;
     -ms-user-select: none;
-    width: 5ch;
-    height: 5ch;
+    width: 48px;
+    height: 48px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -124,6 +123,7 @@ body {
     border-width: 1px;
     border-style: solid;
     font-family: "Roboto Mono", monospace;
+    font-size: 12px;
 }
 
 .autopilot-button-selected {
