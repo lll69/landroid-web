@@ -4,9 +4,6 @@
     if (typeof BigInt === "undefined") {
         unsupportedFeatures.push("BigInt");
     }
-    if (typeof String.prototype.matchAll === "undefined") {
-        unsupportedFeatures.push("String.prototype.matchAll");
-    }
     if (unsupportedFeatures.length > 0) {
         var text = document.createElement("p");
         text.innerHTML = "Your browser does not support the following features:";
