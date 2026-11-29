@@ -39,12 +39,12 @@ import { Container } from "./Physics";
 import { Landing, Planet, Spacecraft, Spark, SparkStyle, Star, Track, Universe, UniverseConst } from "./Universe";
 import { Vec2, Vec2_makeWithAngleMag } from "./Vec2";
 
-const DRAW_ORBITS = true;
-const DRAW_GRAVITATIONAL_FIELDS = true;
-const DRAW_STAR_GRAVITATIONAL_FIELDS = true;
+export const DRAW_ORBITS = true;
+export const DRAW_GRAVITATIONAL_FIELDS = true;
+export const DRAW_STAR_GRAVITATIONAL_FIELDS = true;
 const SIMPLE_TRACK_DRAWING = true
 
-const enum VisibleUniverseConst {
+export const enum VisibleUniverseConst {
     STAR_POINTS = 31,
     MIN_REFRESH_MILLIS = 24
 }
