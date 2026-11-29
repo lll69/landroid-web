@@ -36,9 +36,19 @@ export class Deque<T> {
         }
     }
 
-    ensureCapacity(minCapacity: number): void {
-        if (minCapacity <= this.elementData.length) return;
-        this.elementData.length = minCapacity;
+    ensureCapacity(newCapacity: number): void {
+        const oldCapacity = this.elementData.length;
+        if (newCapacity <= oldCapacity) return;
+        const oldElementData = this.elementData;
+        const newElementData = Array<T | undefined>(newCapacity);
+        const length = this.length;
+        let index = this.head;
+        for (let i = 0; i < length; i++) {
+            newElementData[i] = oldElementData[index++];
+            if (index >= oldCapacity) index -= oldCapacity;
+        }
+        this.elementData = newElementData;
+        this.head = 0;
     }
 
     size(): number {
