@@ -47,7 +47,7 @@ declare module "@mui/material/Badge" {
     }
 }
 
-if (typeof navigator !== "undefined" && navigator.language !== "en") {
+if (typeof navigator !== "undefined" && navigator.language !== "en" && navigator.language !== "en-US") {
     let dateLocalized = false;
     const localizeDate = (lang: string) => {
         if (!dateLocalized) {
