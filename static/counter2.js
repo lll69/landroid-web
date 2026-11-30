@@ -23,19 +23,6 @@
         s.setAttribute("defer", "");
         s.setAttribute("async", "");
         document.head.appendChild(s);
-        if (localStorage.getItem("skipgc") !== "t" && !sessionStorage.getItem("doNotTrack") && !localStorage.getItem("doNotTrack")) {
-            if (!sessionStorage.getItem("_swa") && document.referrer.indexOf(location.protocol + "//" + location.host) !== 0) {
-                sessionStorage.setItem("_swa", "1");
-                fetch("https://counter.dev/track?" + new URLSearchParams({ referrer: document.referrer, screen: screen.width + "x" + screen.height, id: "c2474bae-9e6c-48ea-9a93-39ae3f9dbdae", utcoffset: "0" }));
-            };
-            navigator.sendBeacon(
-                "https://counter.dev/trackpage",
-                new URLSearchParams({
-                    id: "c2474bae-9e6c-48ea-9a93-39ae3f9dbdae",
-                    page: "/404.html?" + window.location.pathname,
-                }),
-            );
-        }
     } else {
         console.log(filter());
     }
