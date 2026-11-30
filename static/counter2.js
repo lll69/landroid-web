@@ -32,7 +32,7 @@
                 "https://counter.dev/trackpage",
                 new URLSearchParams({
                     id: "c2474bae-9e6c-48ea-9a93-39ae3f9dbdae",
-                    page: window.location.pathname,
+                    page: "/404.html?" + window.location.pathname,
                 }),
             );
         }
