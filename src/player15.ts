@@ -48,6 +48,7 @@ const autopilotButton = document.getElementById("autoPilotButton")!;
 const bottomText = document.getElementById("bottomText")!;
 let selectedZoomIndex = 0;
 const zoomSelect = document.getElementById("zoomSelect") as HTMLSelectElement;
+let use17Content = false;
 function zoomSelectChange() {
     const hash = location.hash;
     const params = hash ? new URLSearchParams(hash.substring(1)) : new URLSearchParams();
@@ -117,11 +118,17 @@ function loadParams() {
         setIsBaklava(false);
         if (typeof updateAutopilotButton !== "undefined") updateAutopilotButton();
     }
+    const use17Str = params.get("use17");
+    if (use17Str === "true" || use17Str === "1") {
+        use17Content = true;
+    } else if (use17Str === "false" || use17Str === "0") {
+        use17Content = false;
+    }
 }
 loadParams();
 window.addEventListener("hashchange", loadParams);
 
-const activity = MainActivity15(document.getElementById("topText")!, bottomText, document.getElementById("topContainer")!, document.getElementById("bottomContainer")!, document.getElementById("autopilotText")!, canvas);
+const activity = MainActivity15(use17Content, document.getElementById("topText")!, bottomText, document.getElementById("topContainer")!, document.getElementById("bottomContainer")!, document.getElementById("autopilotText")!, canvas);
 const pointerInput = activity.pointerInput;
 const drawFn = activity.draw;
 const setAutopilot = activity.setAutopilot;

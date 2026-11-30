@@ -34,6 +34,7 @@ if (!canvasContext) {
     throw new Error("Unable to get canvas 2d context");
 }
 const helper = new CanvasHelper(canvasContext);
+let use17Content = false;
 
 function loadParams() {
     const hash = location.hash;
@@ -62,11 +63,17 @@ function loadParams() {
             console.error(e);
         }
     }
+    const use17Str = params.get("use17");
+    if (use17Str === "true" || use17Str === "1") {
+        use17Content = true;
+    } else if (use17Str === "false" || use17Str === "0") {
+        use17Content = false;
+    }
 }
 loadParams();
 window.addEventListener("hashchange", loadParams);
 
-const activity = MainActivity(document.getElementById("topText")!, document.getElementById("bottomText")!);
+const activity = MainActivity(use17Content, document.getElementById("topText")!, document.getElementById("bottomText")!);
 const pointerInput = activity.pointerInput;
 const drawFn = activity.draw;
 

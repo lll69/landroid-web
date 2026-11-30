@@ -398,9 +398,9 @@ const CalendarPart = ({ topRef, showCount, setShowCount, date, setDate, truncate
     );
 };
 
-const DialogPart = ({ seed, show, setShow }: { seed: number, show: boolean, setShow: (_: boolean) => void }) => {
+const DialogPart = ({ seed, show, setShow, is17 }: { seed: number, show: boolean, setShow: (_: boolean) => void, is17: boolean }) => {
     const [version, setVersion] = React.useState("v15");
-    const link = "player" + (version !== "v14" ? "15" : "") + ".html#seed=" + seed + (version === "v16" ? "&is16=1" : "");
+    const link = "player" + (version !== "v14" ? "15" : "") + ".html#seed=" + seed + (version === "v16" ? "&is16=1" : "") + (is17 ? "&use17=1" : "");
     const closeDialog = () => setShow(false);
     return (
         <Dialog
@@ -650,7 +650,7 @@ const AppContent = ({ setTheme, is17, set17 }: { setTheme: (_: number) => void, 
             <Box>
                 <p>
                     <b>Easter egg content on {date.format("L")}:</b>
-                    <Button sx={{ margin: "0 8px", display: is17 ? "none" : undefined }} variant="contained" onClick={() => setShowDialog(true)}>Play Online</Button>
+                    <Button sx={{ margin: "0 8px" }} variant="contained" onClick={() => setShowDialog(true)}>Play Online</Button>
                     <br />Initial Position: <b>{universe.ship.pos.str()}</b>
                     <br />Number of planets: <b>{count}</b>
                 </p>
@@ -670,7 +670,8 @@ const AppContent = ({ setTheme, is17, set17 }: { setTheme: (_: number) => void, 
             <DialogPart
                 seed={seed}
                 show={showDialog}
-                setShow={setShowDialog} />
+                setShow={setShowDialog}
+                is17={is17} />
         </>
     );
 }

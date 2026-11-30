@@ -37,6 +37,8 @@ import { Colors } from "./Colors";
 import { Vec2_makeWithAngleMag } from "./Vec2";
 import { clamp, lexp } from "./Maths";
 import { CanvasHelper } from "./CanvasHelper";
+import { show17CompatNote } from "./MainActivityCompat";
+import { Namer17 } from "./Namer17";
 
 const TEST_UNIVERSE = false
 
@@ -386,8 +388,11 @@ export function setFixedRandomSeed(seed: bigint) {
     FIXED_RANDOM_SEED = seed;
 }
 
-export function MainActivity(topText: HTMLElement, bottomText: HTMLElement) {
-    const universe = new VisibleUniverse(new Namer(), randomSeed());
+export function MainActivity(use17Content: boolean, topText: HTMLElement, bottomText: HTMLElement) {
+    if (use17Content) {
+        show17CompatNote("LAndroid 14(U) Easter Egg Simulator");
+    }
+    const universe = new VisibleUniverse(use17Content ? new Namer17() : new Namer(), randomSeed());
     const zoomedDrawScope = new ZoomedDrawScope();
 
     if (TEST_UNIVERSE) {

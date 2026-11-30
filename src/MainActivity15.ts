@@ -41,6 +41,8 @@ import { VisibleUniverse15, ZoomedDrawScope15 } from "./VisibleUniverse15";
 import { FlightStick } from "./MainActivity";
 import { Autopilot15 } from "./Autopilot15";
 import { Landing15, Spacecraft15 } from "./Universe15";
+import { show17CompatNote } from "./MainActivityCompat";
+import { Namer17 } from "./Namer17";
 
 const TEST_UNIVERSE = false
 
@@ -343,10 +345,14 @@ export function setDisableSmoothZoom(newValue: boolean) {
     disableSmoothZoom = newValue;
 }
 
-export function MainActivity15(topText: HTMLElement, bottomText: HTMLElement,
+export function MainActivity15(use17Content: boolean,
+    topText: HTMLElement, bottomText: HTMLElement,
     topContainer: HTMLElement, bottomContainer: HTMLElement,
     autopilotText: HTMLElement, canvasElement: HTMLElement) {
-    const universe = new VisibleUniverse15(new Namer15(), randomSeed());
+    if (use17Content) {
+        show17CompatNote("LAndroid 15(V)/16(Baklava) Easter Egg Simulator");
+    }
+    const universe = new VisibleUniverse15(use17Content ? new Namer17() : new Namer15(), randomSeed());
     const zoomedDrawScope = new ZoomedDrawScope15();
 
     if (TEST_UNIVERSE) {
