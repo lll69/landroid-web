@@ -23,6 +23,7 @@ function renderViewer(outputName: string, is17: boolean, titlePrefix: string, de
                     <ViewerApp P in17={is17} />
                     <noscript><center>You need to enable JavaScript to run this app.</center></noscript>
                 </div>
+                <script src="playerLoad.js"></script>
                 {(manifest[scriptName] as string[]).map(src => <script src={src}></script>)}
             </body>
         </html>
@@ -87,6 +88,7 @@ transform: translate(100%, 0);
                         <CircularProgress color="inherit" />
                     </Backdrop>
                 </div>
+                <script src="/playerLoad.js"></script>
                 {(manifest["eggs/index"] as string[]).map(src => <script src={"/" + src}></script>)}
                 <script defer async src="/counter.js"></script>
             </body>
