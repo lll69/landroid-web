@@ -103,7 +103,6 @@ const initialDate = computeInitialDate();
 const minDate = moment("2020-01-01");
 const universeMap = new Map<number, VisibleUniverse15>();
 let lastYear = 0, lastMonth = 0;
-let useUniverse17 = false;
 
 setLogEnabled(false);
 
@@ -165,13 +164,13 @@ const momentToSeed = (moment: Moment) => {
     return moment.year() * 10000 + moment.month() * 100 + moment.date();
 }
 
-const newUniverse = (seed: bigint) => {
+const newUniverse = (seed: bigint, useUniverse17: boolean) => {
     const universe = new VisibleUniverse15(useUniverse17 ? new Namer17() : new Namer15(), BigInt(seed));
     universe.initRandom();
     return universe;
 };
 
-const getUniverse: ((moment: Moment) => VisibleUniverse15) = moment => {
+const getUniverse: ((moment: Moment, useUniverse17: boolean) => VisibleUniverse15) = (moment, useUniverse17) => {
     const year = moment.year();
     const month = moment.month();
     if (year !== lastYear && month !== lastMonth) {
@@ -185,13 +184,18 @@ const getUniverse: ((moment: Moment) => VisibleUniverse15) = moment => {
         cached = undefined;
     }
     if (!cached) {
-        cached = newUniverse(BigInt(seed));
+        cached = newUniverse(BigInt(seed), useUniverse17);
         universeMap.set(seed, cached);
     }
     return cached;
 }
 
-const initialStarClass = getUniverse(initialDate).star.cls;
+let initialStarClass: StarClass | undefined;
+
+const getInitialStarClass = (useUniverse17: boolean) => {
+    if (initialStarClass) return initialStarClass;
+    return initialStarClass = getUniverse(initialDate, useUniverse17).star.cls;
+};
 
 const borderedStyle = {
     border: "1px solid rgba(0, 0, 0, 0.87)"
@@ -210,8 +214,8 @@ const HideOnScroll = ({ children }) => {
     );
 }
 
-const PlanetCard = ({ planet, index, count, color, truncate }:
-    { planet: Planet, index: number, count: number, color: StarColor, truncate: boolean }) => {
+const PlanetCard = ({ planet, index, count, color, truncate, is17 }:
+    { planet: Planet, index: number, count: number, color: StarColor, truncate: boolean, is17: boolean }) => {
     const isStar = planet instanceof Star;
     const truncate3 = truncate ? ((n: number) => n.toFixed(3)) : ((n: number) => n);
     return (
@@ -219,8 +223,8 @@ const PlanetCard = ({ planet, index, count, color, truncate }:
             <CardHeader
                 avatar={
                     <Avatar
-                        sx={{ bgcolor: useUniverse17 ? undefined : (color + ".main"), color: useUniverse17 ? undefined : (color + ".contrastText"), transition: colorTransitionStr }}
-                        style={useUniverse17 ? { border: "2px solid " + planet.color } : color === "Star_F" ? borderedStyle : undefined}>
+                        sx={{ bgcolor: is17 ? undefined : (color + ".main"), color: is17 ? undefined : (color + ".contrastText"), transition: colorTransitionStr }}
+                        style={is17 ? { border: "2px solid " + planet.color } : color === "Star_F" ? borderedStyle : undefined}>
                         {String(index + 1)}
                     </Avatar>
                 }
@@ -314,14 +318,14 @@ const PlanetCard = ({ planet, index, count, color, truncate }:
     )
 }
 
-const CalendarPart = ({ topRef, showCount, setShowCount, date, setDate, truncate, setTruncate }:
-    { topRef: React.RefObject<HTMLElement>, showCount: boolean, setShowCount: (_: boolean) => void, date: Moment, setDate: (_: Moment) => void, truncate: boolean, setTruncate: (_: boolean) => void }
+const CalendarPart = ({ topRef, showCount, setShowCount, date, setDate, truncate, setTruncate, is17 }:
+    { topRef: React.RefObject<HTMLElement>, showCount: boolean, setShowCount: (_: boolean) => void, date: Moment, setDate: (_: Moment) => void, truncate: boolean, setTruncate: (_: boolean) => void, is17: boolean }
 ) => {
     const renderDay = (day: Moment, _, props: PickersDayProps<Moment>) => {
         if (!showCount || props.outsideCurrentMonth) {
             return <PickersDay {...props} />;
         }
-        const universe = getUniverse(day);
+        const universe = getUniverse(day, is17);
         const cls = universe.star.cls;
         const color = ("Star_" + StarClassNames[cls]) as StarColor;
         const click = () => setDate(day);
@@ -403,7 +407,7 @@ const DialogPart = ({ seed, show, setShow }: { seed: number, show: boolean, setS
         </Dialog>)
 }
 
-const FindPart = ({ topRef, findRef }: { topRef: React.RefObject<HTMLElement>, findRef: React.RefObject<HTMLElement> }) => {
+const FindPart = ({ topRef, findRef, is17 }: { topRef: React.RefObject<HTMLElement>, findRef: React.RefObject<HTMLElement>, is17: boolean }) => {
     const MIN_NUMBER = 1;
     const MAX_NUMBER = 91131;
     const numberRef = React.useRef<HTMLInputElement>(null);
@@ -439,7 +443,7 @@ const FindPart = ({ topRef, findRef }: { topRef: React.RefObject<HTMLElement>, f
         for (let base = 202; base <= 209; base++) {
             const seed = BigInt(base * 100000 + value);
             if (computeDateByHashOrNull("#" + seed) != null) {
-                const universe = newUniverse(BigInt(seed));
+                const universe = newUniverse(BigInt(seed), is17);
                 universes.push(universe);
             }
         }
@@ -465,12 +469,16 @@ const FindPart = ({ topRef, findRef }: { topRef: React.RefObject<HTMLElement>, f
             if (starSelectRef.current != null) starSelectRef.current.scrollIntoView({ behavior: "smooth" });
         }
     }, [universeList]);
+    React.useEffect(() => {
+        setUniverseList(null);
+        setSelectedPrefix("choose");
+    }, [is17]);
     return (
         <Box id="find-part" textAlign="center" ref={findRef}>
             <Typography variant="h5" component="p" sx={{ margin: "0.4em 0" }}>↓ ENTER INFO BELOW TO FIND A DAY ↓</Typography>
             <p>
                 Fill in the information based on the first line on the screen, e.g.<br />
-                STAR: Lollipop Penultima (<b>{useUniverse17 ? "17" : "VIC"}-60001</b>)
+                STAR: Lollipop Penultima (<b>{is17 ? "17" : "VIC"}-60001</b>)
             </p>
             <Card sx={{ borderRadius: "16px", display: "inline-block" }}>
                 <Box sx={{ display: "inline-flex", flexDirection: "row", padding: "0 8px", alignItems: "center" }}>
@@ -483,10 +491,10 @@ const FindPart = ({ topRef, findRef }: { topRef: React.RefObject<HTMLElement>, f
                             onChange: onPrefixSelect,
                         }}>
                         <MenuItem value="choose">Select Prefix</MenuItem>
-                        <MenuItem value="udc" disabled={useUniverse17}>UDC-{!useUniverse17 ? "" : " (Unsupported)"}</MenuItem>
-                        <MenuItem value="vic" disabled={useUniverse17}>VIC-{!useUniverse17 ? "" : " (Unsupported)"}</MenuItem>
-                        <MenuItem value="16" disabled={useUniverse17}>16-{!useUniverse17 ? "" : " (Unsupported)"}</MenuItem>
-                        <MenuItem value="17" disabled={!useUniverse17}>17-{useUniverse17 ? "" : " (Unsupported)"}</MenuItem>
+                        <MenuItem value="udc" disabled={is17}>UDC-{!is17 ? "" : " (Unsupported)"}</MenuItem>
+                        <MenuItem value="vic" disabled={is17}>VIC-{!is17 ? "" : " (Unsupported)"}</MenuItem>
+                        <MenuItem value="16" disabled={is17}>16-{!is17 ? "" : " (Unsupported)"}</MenuItem>
+                        <MenuItem value="17" disabled={!is17}>17-{is17 ? "" : " (Unsupported)"}</MenuItem>
                         <MenuItem value="other">Other (Might not match)</MenuItem>
                     </TextField>
                     <TextField
@@ -536,7 +544,7 @@ const FindPart = ({ topRef, findRef }: { topRef: React.RefObject<HTMLElement>, f
     );
 }
 
-const AppContent = ({ setTheme }: { setTheme: (_: number) => void }) => {
+const AppContent = ({ setTheme, is17, set17 }: { setTheme: (_: number) => void, is17: boolean, set17: (_: boolean) => void }) => {
     const [date, setDate] = React.useState(initialDate);
     const [showCount, setShowCount] = React.useState(false);
     const [showDialog, setShowDialog] = React.useState(false);
@@ -544,19 +552,19 @@ const AppContent = ({ setTheme }: { setTheme: (_: number) => void }) => {
     const topRef = React.useRef<HTMLElement>(null);
     const findPartRef = React.useRef<HTMLElement>(null);
     const seed = momentToSeed(date);
-    const universe = getUniverse(date);
+    const universe = getUniverse(date, is17);
     const count = universe.planets.length;
     const starColor = ("Star_" + StarClassNames[universe.star.cls]) as StarColor;
     const setDateWithThemeAndTitle = React.useCallback((date: Moment) => {
         setDate(date);
-        setTheme(getUniverse(date).star.cls);
+        setTheme(getUniverse(date, is17).star.cls);
         if (date === todayDate) {
-            document.title = (useUniverse17 ? "17Preview" : "LAndroid 14/15/16") + " Easter Egg Planet Viewer";
+            document.title = (is17 ? "17Preview" : "LAndroid 14/15/16") + " Easter Egg Planet Viewer";
         } else {
-            document.title = `Day ${date.format("L")} - ${useUniverse17 ? "17Preview" : "LAndroid 14/15/16"} Easter Egg Planet Viewer`;
+            document.title = `Day ${date.format("L")} - ${is17 ? "17Preview" : "LAndroid 14/15/16"} Easter Egg Planet Viewer`;
         }
-    }, []);
-    React.useEffect(() => setDateWithThemeAndTitle(date), []);
+    }, [is17]);
+    React.useEffect(() => setDateWithThemeAndTitle(date), [setDateWithThemeAndTitle]);
     React.useEffect(() => {
         const listener = () => {
             const newDate: Moment | null = computeDateByHashOrNull();
@@ -567,13 +575,35 @@ const AppContent = ({ setTheme }: { setTheme: (_: number) => void }) => {
         return () => {
             window.removeEventListener("hashchange", listener);
         }
-    }, [date]);
+    }, [date, setDateWithThemeAndTitle]);
     const setDateDispatch = React.useCallback((date: Moment) => {
         setDateWithThemeAndTitle(date);
         location.hash = "#" + momentToSeed(date);
-    }, []);
+    }, [setDateWithThemeAndTitle]);
+    const onVersionChange = React.useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+        const newValue = (event.target as HTMLInputElement).value == "17";
+        set17(newValue);
+    }, [set17]);
     return (
         <>
+            <center>
+                <RadioGroup
+                    sx={{ display: "inline-block", textAlign: "center" }}
+                    value={is17 ? "17" : "pre17"}
+                    onChange={onVersionChange}>
+                    <FormControlLabel
+                        value="pre17"
+                        control={<Radio />}
+                        label="14/15/16"
+                        sx={{ textAlign: "left" }} />
+                    <FormControlLabel
+                        value="17"
+                        control={<Radio />}
+                        label="17Preview"
+                        sx={{ textAlign: "left" }} />
+                    <br />
+                </RadioGroup>
+            </center>
             <CalendarPart
                 topRef={topRef}
                 showCount={showCount}
@@ -581,7 +611,8 @@ const AppContent = ({ setTheme }: { setTheme: (_: number) => void }) => {
                 date={date}
                 setDate={setDateDispatch}
                 truncate={truncateResult}
-                setTruncate={setTruncateResult} />
+                setTruncate={setTruncateResult}
+                is17={is17} />
             <center>
                 <Link
                     href="#find-part"
@@ -597,19 +628,20 @@ const AppContent = ({ setTheme }: { setTheme: (_: number) => void }) => {
             <Box>
                 <p>
                     <b>Easter egg content on {date.format("L")}:</b>
-                    <Button sx={{ margin: "0 8px", display: useUniverse17 ? "none" : undefined }} variant="contained" onClick={() => setShowDialog(true)}>Play Online</Button>
+                    <Button sx={{ margin: "0 8px", display: is17 ? "none" : undefined }} variant="contained" onClick={() => setShowDialog(true)}>Play Online</Button>
                     <br />Initial Position: <b>{universe.ship.pos.str()}</b>
                     <br />Number of planets: <b>{count}</b>
                 </p>
             </Box>
             <Box>
-                <PlanetCard key={-1} planet={universe.star} index={-1} count={count} color={starColor} truncate={truncateResult} />
-                {universe.planets.map((planet, index) => (<PlanetCard key={index} planet={planet} index={index} count={count} color={starColor} truncate={truncateResult} />))}
+                <PlanetCard key={-1} planet={universe.star} index={-1} count={count} color={starColor} truncate={truncateResult} is17={is17} />
+                {universe.planets.map((planet, index) => (<PlanetCard key={index} planet={planet} index={index} count={count} color={starColor} truncate={truncateResult} is17={is17} />))}
             </Box>
             <Divider />
             <FindPart
                 topRef={topRef}
-                findRef={findPartRef} />
+                findRef={findPartRef}
+                is17={is17} />
             <Link href="#top" onClick={e => { if (topRef.current) { e.preventDefault(); topRef.current.scrollIntoView({ behavior: "smooth" }) } }}>Back to Top</Link>
             {" | "}
             <Link target="_blank" href="https://github.com/lll69/landroid-web">Source Code<OpenInNew fontSize="inherit" /></Link>
@@ -621,10 +653,10 @@ const AppContent = ({ setTheme }: { setTheme: (_: number) => void }) => {
     );
 }
 
-export default ({ P, is17 }: { P?: boolean, is17?: boolean }) => {
+export default ({ P, in17 }: { P?: boolean, in17?: boolean }) => {
     const darkMode = P || useMediaQuery("(prefers-color-scheme: dark)");
-    const [themeIndex, setThemeIndex] = React.useState(initialStarClass as number);
-    useUniverse17 = !!is17;
+    const [use17, setUse17] = React.useState<boolean>(!!in17);
+    const [themeIndex, setThemeIndex] = React.useState<number>(getInitialStarClass(!!in17));
     return (
         <ThemeProvider theme={P ? themeDark : (darkMode ? themesDark : themes)[themeIndex]}>
             <CssBaseline />
@@ -632,7 +664,7 @@ export default ({ P, is17 }: { P?: boolean, is17?: boolean }) => {
                 <AppBar>
                     <Toolbar sx={{ bgcolor: darkMode ? undefined : "primary.main", transition: colorTransitionStr }}>
                         <Typography variant="h6" component="h1">
-                            {useUniverse17 ? "17Preview" : "LAndroid"} Easter Egg Planet Viewer
+                            {use17 ? "17Preview" : "LAndroid"} Easter Egg Planet Viewer
                         </Typography>
                     </Toolbar>
                 </AppBar>
@@ -641,14 +673,14 @@ export default ({ P, is17 }: { P?: boolean, is17?: boolean }) => {
             <Container>
                 <Box sx={{ my: 2 }}>
                     <p>
-                        View the daily planets of {useUniverse17 ? "17Preview Easter Egg" : "LAndroid Easter Egg (Android 14/15/16 Easter Egg)"}, including the names, types, and total numbers of stars and planets.
-                        You can also view the content for past or future days{useUniverse17 ? "" : ", and play LAndroid Easter Egg for specific days"}.
+                        View the daily planets of {use17 ? "17Preview Easter Egg" : "LAndroid Easter Egg (Android 14/15/16 Easter Egg)"}, including the names, types, and total numbers of stars and planets.
+                        You can also view the content for past or future days{use17 ? "" : ", and play LAndroid Easter Egg for specific days"}.
                     </p>
-                    <p>We use the generation algorithm from the original Easter Egg, but the content cannot be guaranteed to match the original. This project is not affiliated with Android or Google.</p>
+                    <p>We use the generation algorithm from the original {use17 ? "17Preview" : "14/15/16"} Easter Egg, but the content cannot be guaranteed to match the original. This project is not affiliated with Android or Google.</p>
                     <center>
                         <Typography variant="h5" component="p" gutterBottom>↓ SELECT A DATE BELOW TO VIEW THE CONTENT ↓</Typography>
                     </center>
-                    {P ? <center><CircularProgress /></center> : <AppContent setTheme={setThemeIndex} />}
+                    {P ? <center><CircularProgress /></center> : <AppContent setTheme={setThemeIndex} is17={use17} set17={setUse17} />}
                 </Box>
             </Container>
         </ThemeProvider>

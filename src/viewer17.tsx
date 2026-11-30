@@ -4,7 +4,7 @@ import * as ReactDOM from 'react-dom/client';
 import ViewerApp from './ViewerApp';
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
-    <ViewerApp is17 />
+    <ViewerApp in17 />
 );
 
 const script = document.createElement("script");

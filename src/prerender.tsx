@@ -20,7 +20,7 @@ function renderViewer(outputName: string, is17: boolean, titlePrefix: string, de
             </head>
             <body>
                 <div id="root">
-                    <ViewerApp P is17={is17} />
+                    <ViewerApp P in17={is17} />
                     <noscript><center>You need to enable JavaScript to run this app.</center></noscript>
                 </div>
                 {(manifest[scriptName] as string[]).map(src => <script src={src}></script>)}
