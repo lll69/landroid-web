@@ -199,6 +199,7 @@ function render404() {
                 <Link href="/">Back to Home</Link>
                 <br />
                 <Link href="/eggs/">Back to Eggs</Link>
+                <script defer async src="/counter2.js"></script>
             </body>
         </html>
     );
