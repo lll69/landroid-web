@@ -99,6 +99,27 @@ const computeInitialDate: (() => Moment) = () => {
     return initialDate == null ? todayDate : initialDate;
 }
 
+const replaceVersionInUrl = (is17: boolean) => {
+    if (typeof location === "undefined" || typeof history === "undefined") return;
+    const url = new URL(location.href);
+    const pathParts = url.pathname.split("/");
+    let lastPart = pathParts[pathParts.length - 1];
+    if (lastPart == "viewer.html" && is17) {
+        lastPart = "viewer17.html";
+    } else if (lastPart == "viewer" && is17) {
+        lastPart = "viewer17";
+    } else if (lastPart == "viewer17.html" && !is17) {
+        lastPart = "viewer.html";
+    } else if (lastPart == "viewer17" && !is17) {
+        lastPart = "viewer";
+    }
+    if (lastPart != pathParts[pathParts.length - 1]) {
+        pathParts[pathParts.length - 1] = lastPart;
+        url.pathname = pathParts.join("/");
+        history.replaceState({}, "", url.href);
+    }
+};
+
 const initialDate = computeInitialDate();
 const minDate = moment("2020-01-01");
 const universeMap = new Map<number, VisibleUniverse15>();
@@ -583,6 +604,7 @@ const AppContent = ({ setTheme, is17, set17 }: { setTheme: (_: number) => void, 
     const onVersionChange = React.useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
         const newValue = (event.target as HTMLInputElement).value == "17";
         set17(newValue);
+        replaceVersionInUrl(newValue);
     }, [set17]);
     return (
         <>
