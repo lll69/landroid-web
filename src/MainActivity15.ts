@@ -114,7 +114,7 @@ function Telemetry(universe: VisibleUniverse, autopilot: Autopilot15,
     autopilotText.appendChild(autopilotTextNode);
     let frames = 0, totalDt = 0;
     let lastFpsTime = 0;
-    let fps = 0, vFps = 0;
+    let fps = 0, vFps = 0, cFps = 0;
     return (millis: number) => {
         if (startMillis === -1) {
             startMillis = millis;
@@ -149,6 +149,7 @@ function Telemetry(universe: VisibleUniverse, autopilot: Autopilot15,
         if (millis - lastFpsTime >= 1000 * playSpeed) {
             fps = frames * 1000 / (millis - lastFpsTime) * playSpeed;
             vFps = frames / totalDt;
+            cFps = vFps * playSpeed;
             lastFpsTime = millis;
             frames = 0;
             totalDt = 0;
@@ -170,8 +171,8 @@ function Telemetry(universe: VisibleUniverse, autopilot: Autopilot15,
             "BODIES: " + explored.length + " / " + universe.planets.length + "\n" +
             "   FPS: " + ((universe.realDt * playSpeed) === 0 ? "Paused" : fps.toFixed(1)) + "\n" +
             "  vFPS: " + ((universe.dt * playSpeed) === 0 ? "Paused" : vFps.toFixed(1)) + "\n" +
-            (isControlsShow ? " SPEED: " + playSpeed.toFixed(2) + "x" : "")
-            + "\n\n"
+            (isControlsShow ? "  cFPS: " + ((universe.dt * playSpeed) === 0 ? "Paused" : cFps.toFixed(1)) + "\n SPEED: " + playSpeed.toFixed(2) + "x" : "\n")
+            + "\n"
             + explored.join("\n");
         topTextNode.textContent = topString;
         const ship = universe.ship;
