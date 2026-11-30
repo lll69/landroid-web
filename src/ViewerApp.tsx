@@ -104,7 +104,7 @@ const minDate = moment("2020-01-01");
 const universeMap = new Map<number, VisibleUniverse15>();
 let lastYear = 0, lastMonth = 0;
 
-setLogEnabled(false);
+setLogEnabled(false); // required for prerendering
 
 const colorTransitionStr = "background-color 250ms cubic-bezier(0.4,0,0.2,1), color 250ms cubic-bezier(0.4,0,0.2,1)";
 
