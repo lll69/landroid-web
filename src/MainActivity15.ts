@@ -30,6 +30,7 @@
 
 import { SYSTEM } from "@thi.ng/random";
 import { sprintf } from "sprintf-js";
+import { BI, IBI } from "./BI";
 import { Spacecraft, StarClassNames, UniverseConst } from "./Universe";
 import { VisibleUniverse } from "./VisibleUniverse";
 import { Namer15 } from "./Namer15";
@@ -44,7 +45,8 @@ import { Landing15, Spacecraft15 } from "./Universe15";
 import { show17CompatNote } from "./MainActivityCompat";
 import { Namer17 } from "./Namer17";
 
-const TEST_UNIVERSE = false
+const MIN_LONG_BI = BI("-9223372036854775808");
+const TEST_UNIVERSE = false;
 
 export const enum RandomSeedType {
     Fixed = 0,
@@ -54,7 +56,7 @@ export const enum RandomSeedType {
 
 let RANDOM_SEED_TYPE = RandomSeedType.Daily;
 
-let FIXED_RANDOM_SEED = 5038n;
+let FIXED_RANDOM_SEED = BI(5038);
 export const DEFAULT_CAMERA_ZOOM = 1;
 const MIN_CAMERA_ZOOM = 250 / UniverseConst.UNIVERSE_RANGE; // 0.0025f
 const MAX_CAMERA_ZOOM = 5;
@@ -76,8 +78,8 @@ const max = Math.max;
 const random = Math.random;
 const sqrt = Math.sqrt;
 
-function absN(num: bigint): bigint {
-    return num >= 0 || num === -9223372036854775808n ? num : -num;
+function absN(num: IBI): IBI {
+    return num.geq(BI.ZERO) || num.eq(MIN_LONG_BI) ? num : num.negate();
 }
 
 function dailySeed(): number {
@@ -85,11 +87,11 @@ function dailySeed(): number {
     return today.getFullYear() * 10000 + today.getMonth() * 100 + today.getDate();
 }
 
-function randomSeed(): bigint {
+function randomSeed(): IBI {
     switch (RANDOM_SEED_TYPE) {
         case RandomSeedType.Fixed: return absN(FIXED_RANDOM_SEED);
-        case RandomSeedType.Daily: return absN(BigInt(dailySeed()));
-        default: return absN(((BigInt(SYSTEM.int()) << 32n) | BigInt(SYSTEM.int())) % 10_000_000n);
+        case RandomSeedType.Daily: return absN(BI(dailySeed()));
+        default: return absN(BI(SYSTEM.int()).shiftLeft(BI(32)).or(BI(SYSTEM.int())).remainder(BI(10_000_000)));
     }
 }
 
@@ -164,7 +166,7 @@ function Telemetry(universe: VisibleUniverse, autopilot: Autopilot15,
                 "  ATMO: " + it.atmosphere + "\n" +
                 " FAUNA: " + it.fauna + "\n" +
                 " FLORA: " + it.flora + "\n");
-        const topString = "  STAR: " + star.name + " (" + (isBaklava ? "16" : "VIC") + "-" + (universe.randomSeed % 100_000n) + ")\n" +
+        const topString = "  STAR: " + star.name + " (" + (isBaklava ? "16" : "VIC") + "-" + universe.randomSeedMod + ")\n" +
             " CLASS: " + StarClassNames[star.cls] + "\n" +
             "RADIUS: " + floor(star.radius) + "\n" +
             cachedMassString +
@@ -319,7 +321,7 @@ export function setRandomSeedType(type: RandomSeedType) {
     RANDOM_SEED_TYPE = type;
 }
 
-export function setFixedRandomSeed(seed: bigint) {
+export function setFixedRandomSeed(seed: IBI) {
     FIXED_RANDOM_SEED = seed;
 }
 

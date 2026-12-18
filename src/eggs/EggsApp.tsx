@@ -136,7 +136,7 @@ const switchToEgg = (name: string | null, setLoad: (loading: boolean) => void, s
                         eggContent3El.className = "animatable-right";
                     }
                     try {
-                        iframe.contentWindow!.postMessage({ type: "setHashEnabled" });
+                        iframe.contentWindow!.postMessage({ type: "setHashEnabled" }, "/");
                     } catch (e) {
                         console.error(e);
                     }
@@ -185,7 +185,7 @@ const switchToEgg = (name: string | null, setLoad: (loading: boolean) => void, s
                 }
                 setLoad(true);
                 setMask(false);
-                async function onLoad() {
+                let onLoad = async function () {
                     const KitKatPlugin = (window as any).KitKatPlugin as (KitKatPlugin | undefined);
                     if (!KitKatPlugin) {
                         throw new Error("KitKatPlugin Not Found");

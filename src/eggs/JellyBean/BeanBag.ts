@@ -571,10 +571,15 @@ async function loadAsync() {
     createColorFilters();
     const board = new Board();
     mainDiv.addEventListener("pointerdown", board.onPointerDown.bind(board));
-    new ResizeObserver(function () {
+    const resize = function () {
         const clientRect = document.body.getBoundingClientRect();
         board.onSizeChanged(clientRect.width, clientRect.height);
-    }).observe(document.body);
+    };
+    if (typeof ResizeObserver != "undefined") {
+        new ResizeObserver(resize).observe(document.body);
+    } else {
+        window.addEventListener("resize", resize);
+    }
     board.startAnimation();
 }
 

@@ -470,7 +470,7 @@ export function DessertCaseView(canvas: HTMLCanvasElement) {
             }
         }
 
-        for (const squatter of tmpSet) {
+        tmpSet.forEach(squatter => {
             for (const sq of getOccupied(squatter)) {
                 mFreeList.add(pointToStr(sq));
                 mCells[sq[1] * mColumns + sq[0]] = undefined;
@@ -488,7 +488,7 @@ export function DessertCaseView(canvas: HTMLCanvasElement) {
                     removeView(squatter);
                 }
             }
-        }
+        });
 
         for (const oc of occupied) {
             mCells[oc[1] * mColumns + oc[0]] = v;

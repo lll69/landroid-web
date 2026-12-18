@@ -19,10 +19,14 @@
 
 import { ARandom } from "@thi.ng/random";
 import { XorWowRandom } from "./XorWowRandom";
+import { BI, IBI } from "./BI";
 
-export function newRandom(seed: bigint): ARandom {
-    const seed1 = Number(seed & 0xffffffffn);
-    const seed2 = Number((seed >> 32n) & 0xffffffffn);
+const BI32 = BI(32);
+const MAX_U32 = BI(0xffffffff);
+
+export function newRandom(seed: IBI): ARandom {
+    const seed1 = seed.and(MAX_U32).toNumber();
+    const seed2 = seed.shiftRight(BI32).and(MAX_U32).toNumber();
     const random = new XorWowRandom(seed1, seed2);
     // some trivial seeds can produce several values with zeroes in upper bits, so we discard first 64
     return random;

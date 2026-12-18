@@ -68,7 +68,7 @@ function superLongPress() {
     } else {
         isPressed = false;
         if (setHashEnabled && parent !== null) {
-            parent.postMessage({ type: "setHash", hash: "#Nyandroid" });
+            parent.postMessage({ type: "setHash", hash: "#Nyandroid" }, "/");
         } else {
             location.href = "Nyandroid.html";
         }
@@ -78,12 +78,15 @@ function superLongPress() {
 function onTouch(e: PointerEvent | TouchEvent) {
     switch (e.type) {
         case "pointerdown":
+        case "mousedown":
             isPressed = true;
             clearTimeout(superLongPressTimeout);
             mCount = 0;
             superLongPressTimeout = setTimeout(superLongPress, 2 * DEFAULT_LONG_PRESS_TIMEOUT);
             e.preventDefault();
-            content.setPointerCapture((e as PointerEvent).pointerId);
+            if (Object.prototype.hasOwnProperty.call(e, "pointerId")) {
+                content.setPointerCapture((e as PointerEvent).pointerId);
+            }
             break;
         case "touchstart":
             isPressed = true;
@@ -94,6 +97,7 @@ function onTouch(e: PointerEvent | TouchEvent) {
             break;
         case "pointerup":
         case "touchend":
+        case "mouseup":
             if (isPressed) {
                 isPressed = false;
                 clearTimeout(superLongPressTimeout);
@@ -103,6 +107,7 @@ function onTouch(e: PointerEvent | TouchEvent) {
             break;
         case "pointercancel":
         case "touchcancel":
+        case "mouseleave":
             if (isPressed) {
                 isPressed = false;
                 clearTimeout(superLongPressTimeout);
@@ -111,10 +116,15 @@ function onTouch(e: PointerEvent | TouchEvent) {
             break;
     }
 }
-
-content.addEventListener("pointerdown", onTouch);
-content.addEventListener("pointerup", onTouch);
-content.addEventListener("pointercancel", onTouch);
+if (window.hasOwnProperty("onpointermove")) {
+    content.addEventListener("pointerdown", onTouch);
+    content.addEventListener("pointerup", onTouch);
+    content.addEventListener("pointercancel", onTouch);
+} else {
+    content.addEventListener("mousedown", onTouch);
+    content.addEventListener("mouseup", onTouch);
+    content.addEventListener("mouseleave", onTouch);
+}
 content.addEventListener("touchstart", onTouch);
 content.addEventListener("touchend", onTouch);
 content.addEventListener("touchcancel", onTouch);

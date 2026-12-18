@@ -70,7 +70,7 @@ export default (url: string, minWarp: number, maxWarp: number, Starfield: new (s
         mLaunchNextStage = setTimeout(() => {
             stopWarp();
             if (setHashEnabled && parent !== null) {
-                parent.postMessage({ type: "setHash", hash: "#" + url });
+                parent.postMessage({ type: "setHash", hash: "#" + url }, "/");
             } else {
                 window.open("./#" + url, "_top");
             }
@@ -139,14 +139,19 @@ export default (url: string, minWarp: number, maxWarp: number, Starfield: new (s
         mStarfield.onBoundsChange(0, 0, cw, ch);
         drawStarfield();
     }
-    new ResizeObserver(onCanvasResize).observe(canvas);
 
     function onDivResize() {
         const { width, height } = canvas.getBoundingClientRect();
         const imgWidth = trunc(min(width, height) * 0.75);
         content.style.width = content.style.height = imgWidth + "px";
     }
-    new ResizeObserver(onDivResize).observe(canvas);
+    if (typeof ResizeObserver != "undefined") {
+        new ResizeObserver(onCanvasResize).observe(canvas);
+        new ResizeObserver(onDivResize).observe(canvas);
+    } else {
+        window.addEventListener("resize", onCanvasResize);
+        window.addEventListener("resize", onDivResize);
+    }
 
     let lastTime = performance.now();
     function anim(time: number) {

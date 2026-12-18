@@ -28,6 +28,7 @@
  * limitations under the License.
  */
 
+import { IBI } from "./BI";
 import { CanvasHelper } from "./CanvasHelper";
 import { Colors } from "./Colors";
 import { LOG } from "./Debug";
@@ -366,7 +367,7 @@ export class VisibleUniverse extends Universe {
     triggerDraw: number;
     realDt: number;
 
-    constructor(namer: Namer, randomSeed: bigint) {
+    constructor(namer: Namer, randomSeed: IBI) {
         super(namer, randomSeed);
         this.triggerDraw = Infinity;
         this.realDt = Infinity;

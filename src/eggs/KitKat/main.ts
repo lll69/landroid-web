@@ -49,7 +49,7 @@ const DEFAULT_LONG_PRESS_TIMEOUT = 500;
     },
     createPlatLogoActivity: async (c: HTMLCanvasElement, enterDessertCase: () => void) => {
         const [initAsync, start, tick, onSizeChanged, onClick] = PlatLogoActivityKitKat(c, enterDessertCase);
-        let resizeObserver: ResizeObserver | undefined;
+        let resizeObserver: ResizeObserver | boolean | undefined;
         let animFrame = -1, down = false, longTimeout: any = -1;
         function resize() {
             const { width, height } = c.getBoundingClientRect();
@@ -101,12 +101,23 @@ const DEFAULT_LONG_PRESS_TIMEOUT = 500;
                 c.addEventListener("pointercancel", handler);
                 c.addEventListener("contextmenu", handler);
                 resize();
-                (resizeObserver = new ResizeObserver(resize)).observe(c);
+                if (typeof ResizeObserver != "undefined") {
+                    (resizeObserver = new ResizeObserver(resize)).observe(c);
+                } else {
+                    window.addEventListener("resize", resize);
+                    resizeObserver = true;
+                }
                 start();
                 anim(performance.now());
             },
             () => { // stop
-                if (resizeObserver) resizeObserver.disconnect();
+                if (resizeObserver) {
+                    if (typeof resizeObserver == "boolean") {
+                        window.removeEventListener("resize", resize);
+                    } else {
+                        resizeObserver.disconnect();
+                    }
+                }
                 cancelAnimationFrame(animFrame);
                 clearTimeout(longTimeout);
                 c.removeEventListener("pointerdown", handler);

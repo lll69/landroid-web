@@ -29,6 +29,7 @@
  */
 
 import { ARandom, SYSTEM } from "@thi.ng/random";
+import { BI, IBI } from "./BI";
 import { newRandom } from "./RandomKt";
 import { Vec2, Vec2_copy } from "./Vec2";
 
@@ -142,7 +143,8 @@ export class Container implements Constraint {
 }
 
 export class Simulator {
-    readonly randomSeed: bigint;
+    readonly randomSeed: IBI;
+    readonly randomSeedMod: IBI;
     private wallClockMillis: number = 0;
     now: number = 0;
     dt: number = 0;
@@ -151,8 +153,9 @@ export class Simulator {
     readonly entities = new Set<Entity>();
     readonly constraints = new Set<Constraint>();
 
-    constructor(randomSeed: bigint) {
+    constructor(randomSeed: IBI) {
         this.randomSeed = randomSeed;
+        this.randomSeedMod = randomSeed.remainder(BI(100_000));
         this.rng = SYSTEM;
         this.rngForInit = newRandom(randomSeed);
     }

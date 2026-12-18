@@ -28,6 +28,7 @@
  * limitations under the License.
  */
 
+import { IBI } from "./BI";
 import { Deque } from "./Deque"
 import { Colors } from "./Colors";
 import { lerp } from "./MathHelpers";
@@ -197,7 +198,7 @@ export class Universe extends Simulator {
     follow: Body | null = null;
     ringfence = new Container(UniverseConst.UNIVERSE_RANGE);
 
-    constructor(namer: Namer, randomSeed: bigint) {
+    constructor(namer: Namer, randomSeed: IBI) {
         super(randomSeed);
         this.namer = namer;
     }

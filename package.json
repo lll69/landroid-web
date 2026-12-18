@@ -24,6 +24,8 @@
     "@mui/x-data-grid": "^5.17.26",
     "@mui/x-date-pickers": "^5.0.20",
     "@thi.ng/random": "^4.1.10",
+    "es7-object-polyfill": "^1.0.1",
+    "jsbi": "^4.3.2",
     "moment": "^2.30.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

@@ -1,4 +1,5 @@
-import './fonts'
+import './fonts';
+import "es7-object-polyfill";
 
 import * as ReactDOM from 'react-dom/client';
 import ViewerApp from './ViewerApp';

@@ -4,8 +4,8 @@ import { OpenInNew } from "@mui/icons-material";
 import { AppBar, Avatar, Badge, BadgeProps, Box, Button, Card, CardHeader, Checkbox, CircularProgress, Container, createTheme, CssBaseline, Dialog, DialogActions, DialogContent, DialogTitle, Divider, FormControl, FormControlLabel, Link, MenuItem, Radio, RadioGroup, Select, SelectChangeEvent, Slide, styled, TextField, ThemeProvider, Toolbar, Typography, useMediaQuery, useScrollTrigger } from '@mui/material';
 import { CalendarPicker, LocalizationProvider, PickersDay, PickersDayProps } from '@mui/x-date-pickers';
 import { AdapterMoment } from '@mui/x-date-pickers/AdapterMoment';
-import { Moment } from 'moment';
-import moment from 'moment';
+import moment, { Moment } from 'moment';
+import { BI, IBI } from './BI';
 import { VisibleUniverse15 } from './VisibleUniverse15';
 import { Namer15 } from './Namer15';
 import { Planet, Star, StarClass, StarClassNames } from './Universe';
@@ -47,6 +47,8 @@ declare module "@mui/material/Badge" {
         Star_M: true;
     }
 }
+
+const BI_10000 = BI(10000);
 
 if (typeof navigator !== "undefined" && navigator.language !== "en" && navigator.language !== "en-US") {
     let dateLocalized = false;
@@ -185,8 +187,8 @@ const momentToSeed = (moment: Moment) => {
     return moment.year() * 10000 + moment.month() * 100 + moment.date();
 }
 
-const newUniverse = (seed: bigint, useUniverse17: boolean) => {
-    const universe = new VisibleUniverse15(useUniverse17 ? new Namer17() : new Namer15(), BigInt(seed));
+const newUniverse = (seed: IBI, useUniverse17: boolean) => {
+    const universe = new VisibleUniverse15(useUniverse17 ? new Namer17() : new Namer15(), seed);
     universe.initRandom();
     return universe;
 };
@@ -205,7 +207,7 @@ const getUniverse: ((moment: Moment, useUniverse17: boolean) => VisibleUniverse1
         cached = undefined;
     }
     if (!cached) {
-        cached = newUniverse(BigInt(seed), useUniverse17);
+        cached = newUniverse(BI(seed), useUniverse17);
         universeMap.set(seed, cached);
     }
     return cached;
@@ -462,9 +464,9 @@ const FindPart = ({ topRef, findRef, is17 }: { topRef: React.RefObject<HTMLEleme
         const value = input.valueAsNumber;
         const universes: VisibleUniverse15[] = [];
         for (let base = 202; base <= 209; base++) {
-            const seed = BigInt(base * 100000 + value);
+            const seed = (base * 100000 + value);
             if (computeDateByHashOrNull("#" + seed) != null) {
-                const universe = newUniverse(BigInt(seed), is17);
+                const universe = newUniverse(BI(seed), is17);
                 universes.push(universe);
             }
         }
@@ -545,9 +547,9 @@ const FindPart = ({ topRef, findRef, is17 }: { topRef: React.RefObject<HTMLEleme
                             <MenuItem value="0">Select Star</MenuItem>
                             {universeList.map(u => (
                                 <MenuItem
-                                    key={u.randomSeed}
+                                    key={String(u.randomSeed)}
                                     value={String(u.randomSeed)}>
-                                    {u.star.name} ({String(u.randomSeed / 10000n)})
+                                    {u.star.name} ({String(u.randomSeed.divide(BI_10000))})
                                 </MenuItem>
                             ))}
                         </Select>

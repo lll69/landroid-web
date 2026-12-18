@@ -14,19 +14,14 @@
  * limitations under the License.
  */
 
+import { BI } from "./BI";
 import { CanvasHelper } from "./CanvasHelper";
 import { setDrawFlag } from "./Flag15";
 import { DEFAULT_CAMERA_ZOOM, getCamZoom, getIsBaklava, MainActivity15, RandomSeedType, setCamZoom, setDisableSmoothZoom, setDynamicZoom, setFixedRandomSeed, setIsBaklava, setPlaySpeed, setRandomSeedType } from "./MainActivity15";
 import { initSpeedControl } from "./playerSpeed";
 
-const unsupportedFeatures: Array<String> = [];
-if (typeof BigInt === "undefined") {
-    unsupportedFeatures.push("BigInt");
-}
-if (unsupportedFeatures.length > 0) {
-    alert("Your browser does not support the following features: " + unsupportedFeatures + ".\nThe app will exit now.");
-    throw new Error("Unsupported features: " + unsupportedFeatures);
-}
+const SEED_MAX = BI("9223372036854775807");
+const SEED_MIN = BI("-9223372036854775808");
 
 const canvas = document.getElementById("canvasMain") as HTMLCanvasElement;
 const canvasContext: CanvasRenderingContext2D = canvas.getContext("2d") as CanvasRenderingContext2D;
@@ -93,11 +88,9 @@ function loadParams() {
         } else if (seedStr === "daily") {
             setRandomSeedType(RandomSeedType.Daily);
         } else try {
-            const SEED_MAX = 9223372036854775807n;
-            const SEED_MIN = -9223372036854775808n;
-            let seed = BigInt(seedStr);
-            if (seed > SEED_MAX) seed = SEED_MAX;
-            if (seed < SEED_MIN) seed = SEED_MIN;
+            let seed = BI(seedStr);
+            if (seed.gt(SEED_MAX)) seed = SEED_MAX;
+            if (seed.lt(SEED_MIN)) seed = SEED_MIN;
             setRandomSeedType(RandomSeedType.Fixed);
             setFixedRandomSeed(seed);
         } catch (e) {
@@ -170,10 +163,17 @@ function enableTouch() {
     canvas.addEventListener("touchmove", pointerInput);
     canvas.addEventListener("touchend", pointerInput);
     canvas.addEventListener("touchcancel", pointerInput);
-    canvas.addEventListener("pointerdown", pointerInput);
-    canvas.addEventListener("pointermove", pointerInput);
-    canvas.addEventListener("pointerup", pointerInput);
-    canvas.addEventListener("pointercancel", pointerInput);
+    if (window.hasOwnProperty("onpointermove")) {
+        canvas.addEventListener("pointerdown", pointerInput);
+        canvas.addEventListener("pointermove", pointerInput);
+        canvas.addEventListener("pointerup", pointerInput);
+        canvas.addEventListener("pointercancel", pointerInput);
+    } else {
+        canvas.addEventListener("mousedown", pointerInput);
+        canvas.addEventListener("mousemove", pointerInput);
+        canvas.addEventListener("mouseup", pointerInput);
+        canvas.addEventListener("mouseleave", pointerInput);
+    }
     canvas.addEventListener("dblclick", pointerInput);
     canvas.addEventListener("contextmenu", pointerInput);
 }
@@ -182,10 +182,17 @@ function disableTouch() {
     canvas.removeEventListener("touchmove", pointerInput);
     canvas.removeEventListener("touchend", pointerInput);
     canvas.removeEventListener("touchcancel", pointerInput);
-    canvas.removeEventListener("pointerdown", pointerInput);
-    canvas.removeEventListener("pointermove", pointerInput);
-    canvas.removeEventListener("pointerup", pointerInput);
-    canvas.removeEventListener("pointercancel", pointerInput);
+    if (window.hasOwnProperty("onpointermove")) {
+        canvas.removeEventListener("pointerdown", pointerInput);
+        canvas.removeEventListener("pointermove", pointerInput);
+        canvas.removeEventListener("pointerup", pointerInput);
+        canvas.removeEventListener("pointercancel", pointerInput);
+    } else {
+        canvas.removeEventListener("mousedown", pointerInput);
+        canvas.removeEventListener("mousemove", pointerInput);
+        canvas.removeEventListener("mouseup", pointerInput);
+        canvas.removeEventListener("mouseleave", pointerInput);
+    }
     canvas.removeEventListener("dblclick", pointerInput);
     canvas.removeEventListener("contextmenu", pointerInput);
 }
@@ -344,6 +351,10 @@ speedButton.addEventListener("click", initSpeedControl((newSpeed: number, text: 
 
 setTimeout(function () {
     onCanvasResize();
-    new ResizeObserver(onCanvasResize).observe(canvas);
+    if (typeof ResizeObserver != "undefined") {
+        new ResizeObserver(onCanvasResize).observe(canvas);
+    } else {
+        window.addEventListener("resize", onCanvasResize);
+    }
     setTimeout(() => animationID = requestAnimationFrame(animation), 0);
 }, 0);
