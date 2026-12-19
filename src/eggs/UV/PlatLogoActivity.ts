@@ -80,15 +80,23 @@ export default (url: string, minWarp: number, maxWarp: number, Starfield: new (s
     function onTouch(e: PointerEvent | TouchEvent | KeyboardEvent) {
         switch (e.type) {
             case "pointerdown":
+            case "mousedown":
+            case "touchstart":
                 e.preventDefault();
                 if (!isPressed) {
                     isPressed = true;
                     startWarp();
                 }
-                content.setPointerCapture((e as PointerEvent).pointerId);
+                if (Object.prototype.hasOwnProperty.call(e, "pointerId")) {
+                    content.setPointerCapture((e as PointerEvent).pointerId);
+                }
                 break;
             case "pointerup":
             case "pointercancel":
+            case "mouseup":
+            case "mouseleave":
+            case "touchend":
+            case "touchcancel":
                 e.preventDefault();
                 if (isPressed) {
                     isPressed = false;
@@ -116,15 +124,24 @@ export default (url: string, minWarp: number, maxWarp: number, Starfield: new (s
         }
     }
 
-    content.addEventListener("pointerdown", onTouch);
-    content.addEventListener("pointerup", onTouch);
+    if (window.hasOwnProperty("onpointermove")) {
+        content.addEventListener("pointerdown", onTouch);
+        content.addEventListener("pointerup", onTouch);
+        content.addEventListener("pointercancel", onTouch);
+    } else {
+        content.addEventListener("mousedown", onTouch);
+        content.addEventListener("mouseup", onTouch);
+        content.addEventListener("mouseleave", onTouch);
+        content.addEventListener("touchstart", onTouch);
+        content.addEventListener("touchend", onTouch);
+        content.addEventListener("touchcancel", onTouch);
+    }
     content.addEventListener("keydown", onTouch);
     content.addEventListener("keyup", onTouch);
     document.body.addEventListener("keydown", onTouch);
     document.body.addEventListener("keyup", onTouch);
     canvas.addEventListener("keydown", onTouch);
     canvas.addEventListener("keyup", onTouch);
-    content.addEventListener("pointercancel", onTouch);
     content.addEventListener("contextmenu", e => { if (!e.shiftKey) e.preventDefault() });
 
     function drawStarfield() {

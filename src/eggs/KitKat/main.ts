@@ -10,7 +10,7 @@ const DEFAULT_LONG_PRESS_TIMEOUT = 500;
 ((window as any).KitKatPlugin as KitKatPlugin) = {
     createDessertCaseView: async (c: HTMLCanvasElement) => {
         const [initAsync, start, stop, tick, onSizeChanged, onClick] = DessertCaseView(c);
-        let resizeObserver: ResizeObserver | undefined;
+        let resizeObserver: ResizeObserver | boolean | undefined;
         let animFrame = -1;
         function resize() {
             const { width, height } = c.getBoundingClientRect();
@@ -33,17 +33,36 @@ const DEFAULT_LONG_PRESS_TIMEOUT = 500;
             () => { // start
                 c.style["webkitTapHighlightColor"] = "transparent";
                 c.style.touchAction = "none";
-                c.addEventListener("pointerup", handler);
+                if (window.hasOwnProperty("onpointermove")) {
+                    c.addEventListener("pointerup", handler);
+                } else {
+                    c.addEventListener("mouseup", handler);
+                }
                 resize();
-                (resizeObserver = new ResizeObserver(resize)).observe(c);
+                if (typeof ResizeObserver != "undefined") {
+                    (resizeObserver = new ResizeObserver(resize)).observe(c);
+                } else {
+                    window.addEventListener("resize", resize);
+                    resizeObserver = true;
+                }
                 start();
                 anim(performance.now());
             },
             () => { // stop
                 stop();
-                if (resizeObserver) resizeObserver.disconnect();
+                if (resizeObserver) {
+                    if (typeof resizeObserver == "boolean") {
+                        window.removeEventListener("resize", resize);
+                    } else {
+                        resizeObserver.disconnect();
+                    }
+                }
                 cancelAnimationFrame(animFrame);
-                c.removeEventListener("pointerup", handler);
+                if (window.hasOwnProperty("onpointermove")) {
+                    c.removeEventListener("pointerup", handler);
+                } else {
+                    c.removeEventListener("mouseup", handler);
+                }
             }
         ];
     },
@@ -71,15 +90,18 @@ const DEFAULT_LONG_PRESS_TIMEOUT = 500;
         const handler = (e: MouseEvent) => {
             switch (e.type) {
                 case "pointerdown":
+                case "mousedown":
                     down = true;
                     clearTimeout(longTimeout);
                     longTimeout = setTimeout(longPress, DEFAULT_LONG_PRESS_TIMEOUT);
                     break;
                 case "pointercancel":
+                case "mouseleave":
                     down = false;
                     clearTimeout(longTimeout);
                     break;
                 case "pointerup":
+                case "mouseup":
                     if (down) {
                         down = false;
                         clearTimeout(longTimeout);
@@ -87,7 +109,7 @@ const DEFAULT_LONG_PRESS_TIMEOUT = 500;
                     }
                     break;
                 case "contextmenu":
-                    e.preventDefault();
+                    if (!e.shiftKey) e.preventDefault();
                     break;
             }
         };
@@ -96,9 +118,15 @@ const DEFAULT_LONG_PRESS_TIMEOUT = 500;
             () => { // start
                 c.style["webkitTapHighlightColor"] = "transparent";
                 c.style.touchAction = "none";
-                c.addEventListener("pointerdown", handler);
-                c.addEventListener("pointerup", handler);
-                c.addEventListener("pointercancel", handler);
+                if (window.hasOwnProperty("onpointermove")) {
+                    c.addEventListener("pointerdown", handler);
+                    c.addEventListener("pointerup", handler);
+                    c.addEventListener("pointercancel", handler);
+                } else {
+                    c.addEventListener("mousedown", handler);
+                    c.addEventListener("mouseup", handler);
+                    c.addEventListener("mouseleave", handler);
+                }
                 c.addEventListener("contextmenu", handler);
                 resize();
                 if (typeof ResizeObserver != "undefined") {
@@ -120,9 +148,15 @@ const DEFAULT_LONG_PRESS_TIMEOUT = 500;
                 }
                 cancelAnimationFrame(animFrame);
                 clearTimeout(longTimeout);
-                c.removeEventListener("pointerdown", handler);
-                c.removeEventListener("pointerup", handler);
-                c.removeEventListener("pointercancel", handler);
+                if (window.hasOwnProperty("onpointermove")) {
+                    c.removeEventListener("pointerdown", handler);
+                    c.removeEventListener("pointerup", handler);
+                    c.removeEventListener("pointercancel", handler);
+                } else {
+                    c.removeEventListener("mousedown", handler);
+                    c.removeEventListener("mouseup", handler);
+                    c.removeEventListener("mouseleave", handler);
+                }
                 c.removeEventListener("contextmenu", handler);
             }
         ];

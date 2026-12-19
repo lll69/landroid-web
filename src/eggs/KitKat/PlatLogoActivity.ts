@@ -101,15 +101,17 @@ export function PlatLogoActivityKitKat(canvas: HTMLCanvasElement, enterDessertCa
         }
     }
 
-    function drawText(text: string, font: string, alpha: number, rotation: number, fill: string, bottom: boolean) {
+    function drawText(text: string, font: string, fontSize: number, alpha: number, rotation: number, fill: string, bottom: boolean) {
         if (alpha == 0) return;
         ctx.font = font;
         const measure = ctx.measureText(text);
         const textWidth = measure.width;
         const centerX = mWidth / 2;
         const textX = centerX - textWidth / 2;
-        const textY = bottom ? (mHeight - 4 * window.devicePixelRatio) : (mHeight / 2 - (-measure.actualBoundingBoxAscent + measure.actualBoundingBoxDescent) / 2);
-        const centerY = bottom ? (textY - (measure.actualBoundingBoxAscent + measure.actualBoundingBoxDescent) / 2) : (mHeight / 2);
+        const actualBoundingBoxAscent = typeof measure.actualBoundingBoxAscent == "undefined" ? fontSize * 0.8 : measure.actualBoundingBoxAscent;
+        const actualBoundingBoxDescent = typeof measure.actualBoundingBoxDescent == "undefined" ? fontSize * 0.2 : measure.actualBoundingBoxDescent;
+        const textY = bottom ? (mHeight - 4 * window.devicePixelRatio) : (mHeight / 2 - (-actualBoundingBoxAscent + actualBoundingBoxDescent) / 2);
+        const centerY = bottom ? (textY - (actualBoundingBoxAscent + actualBoundingBoxDescent) / 2) : (mHeight / 2);
         ctx.save();
         ctx.translate(centerX, centerY);
         ctx.rotate(rotation * PI / 180);
@@ -157,12 +159,12 @@ export function PlatLogoActivityKitKat(canvas: HTMLCanvasElement, enterDessertCa
         drawBg(BGCOLOR, bgView.alpha, bgView.scaleX, bgView.scaleY);
 
         let textSize = 300 * letterView.scaleY * window.devicePixelRatio;
-        drawText("K", `bold ${textSize}px sans-serif`, letterView.alpha, letterView.rotation, "white", false);
+        drawText("K", `bold ${textSize}px sans-serif`, textSize, letterView.alpha, letterView.rotation, "white", false);
 
         drawLogo();
 
         textSize = 30 * tv.scaleY * window.devicePixelRatio;
-        drawText("ANDROID 4.4", `${textSize}px sans-serif-light`, tv.alpha, tv.rotation, "white", true);
+        drawText("ANDROID 4.4", `${textSize}px sans-serif-light`, textSize, tv.alpha, tv.rotation, "white", true);
     }
 
     function start() {

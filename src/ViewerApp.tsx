@@ -374,7 +374,7 @@ const CalendarPart = ({ topRef, showCount, setShowCount, date, setDate, truncate
         );
     }
     return (
-        <Box id="top" textAlign="center" sx={{ userSelect: "none" }} ref={topRef}>
+        <Box id="top" textAlign="center" sx={{ userSelect: "none", WebkitUserSelect: "none", MozUserSelect: "none", msUserSelect: "none" }} ref={topRef}>
             <FormControlLabel
                 control={<Checkbox checked={!truncate} onChange={e => setTruncate(!e.target.checked)} />}
                 label="Show all decimal places"

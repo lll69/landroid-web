@@ -193,6 +193,7 @@ const switchToEgg = (name: string | null, setLoad: (loading: boolean) => void, s
                     currentCanvas = document.createElement("canvas");
                     currentCanvas.style.width = currentCanvas.style.height = "100%";
                     currentCanvas.style.backgroundColor = "black";
+                    currentCanvas.style.userSelect = currentCanvas.style.webkitUserSelect = currentCanvas.style["mozUserSelect"] = "none";
                     eggContentEl.appendChild(currentCanvas);
                     function enterDessertCase() {
                         stopPlatLogo();
@@ -389,13 +390,14 @@ export default memo(({ P }: { P?: boolean }) => {
     }), [darkMode]);
     const [loading, setLoading] = useState(false);
     const [showMask, setShowMask] = useState(false);
-    const [fsEl, setFsEl] = useState<Element | null>(null);
+    const [fsEl, setFsEl] = useState<Element | null | undefined>(null);
     const toggleFs = useCallback(() => {
         try {
-            if (fsEl !== null) {
-                document.exitFullscreen();
+            if (fsEl != null) {
+                (document.exitFullscreen || document["webkitExitFullscreen"] || document["mozCancelFullScreen"]).call(document);
             } else {
-                document.documentElement.requestFullscreen();
+                const el = document.documentElement;
+                (el.requestFullscreen || el["webkitRequestFullscreen"] || el["mozRequestFullScreen"]).call(el);
             }
         } catch (e) {
             console.error(e);
@@ -414,15 +416,22 @@ export default memo(({ P }: { P?: boolean }) => {
             }
         };
         const fsChange = () => {
-            setFsEl(document.fullscreenElement);
+            setFsEl(document.fullscreenElement || document["webkitFullscreenElement"] || document["mozFullScreenElement"]);
         };
         addEventListener("hashchange", hashChange);
-        document.addEventListener("fullscreenchange", fsChange);
+        if (window.hasOwnProperty("onfullscreenchange")) {
+            document.addEventListener("fullscreenchange", fsChange);
+        } else {
+            document.addEventListener("webkitfullscreenchange", fsChange);
+            document.addEventListener("mozfullscreenchange", fsChange);
+        }
         hashChange();
         fsChange();
         return () => {
             removeEventListener("hashchange", hashChange)
             document.removeEventListener("fullscreenchange", fsChange);
+            document.removeEventListener("webkitfullscreenchange", fsChange);
+            document.removeEventListener("mozfullscreenchange", fsChange);
         };
     }, []);
     return (
@@ -437,7 +446,7 @@ export default memo(({ P }: { P?: boolean }) => {
                             </Typography>
                         </div>
                         <IconButton onClick={toggleFs} color="inherit">
-                            {fsEl !== null ? <FullscreenExit /> : <Fullscreen />}
+                            {fsEl != null ? <FullscreenExit /> : <Fullscreen />}
                         </IconButton>
                     </Toolbar>
                 </AppBar>
