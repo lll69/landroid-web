@@ -514,11 +514,11 @@ const FindPart = ({ topRef, findRef, is17 }: { topRef: React.RefObject<HTMLEleme
                             onChange: onPrefixSelect,
                         }}>
                         <MenuItem value="choose">Select Prefix</MenuItem>
-                        <MenuItem value="udc" disabled={is17}>UDC-{!is17 ? "" : " (Unsupported)"}</MenuItem>
-                        <MenuItem value="vic" disabled={is17}>VIC-{!is17 ? "" : " (Unsupported)"}</MenuItem>
-                        <MenuItem value="16" disabled={is17}>16-{!is17 ? "" : " (Unsupported)"}</MenuItem>
-                        <MenuItem value="17" disabled={!is17}>17-{is17 ? "" : " (Unsupported)"}</MenuItem>
-                        <MenuItem value="other">Other (Might not match)</MenuItem>
+                        <MenuItem value="udc" disabled={is17}>UDC-{!is17 ? "" : " (switch version first)"}</MenuItem>
+                        <MenuItem value="vic" disabled={is17}>VIC-{!is17 ? "" : " (switch version first)"}</MenuItem>
+                        <MenuItem value="16" disabled={is17}>16-{!is17 ? "" : " (switch version first)"}</MenuItem>
+                        <MenuItem value="17" disabled={!is17}>17-{is17 ? "" : " (switch version first)"}</MenuItem>
+                        <MenuItem value="other">Other (might not match)</MenuItem>
                     </TextField>
                     <TextField
                         label="Number"
