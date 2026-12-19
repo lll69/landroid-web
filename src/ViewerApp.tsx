@@ -118,7 +118,11 @@ const replaceVersionInUrl = (is17: boolean) => {
     if (lastPart != pathParts[pathParts.length - 1]) {
         pathParts[pathParts.length - 1] = lastPart;
         url.pathname = pathParts.join("/");
-        history.replaceState({}, "", url.href);
+        try {
+            history.replaceState({}, "", url.href);
+        } catch (e) {
+            console.warn("Failed to replaceState:", e, "target url:", url.href);
+        }
     }
 };
 
@@ -430,7 +434,12 @@ const DialogPart = ({ seed, show, setShow, is17 }: { seed: number, show: boolean
         </Dialog>)
 }
 
-const FindPart = ({ topRef, findRef, is17 }: { topRef: React.RefObject<HTMLElement>, findRef: React.RefObject<HTMLElement>, is17: boolean }) => {
+const FindPart = ({ topRef, findRef, is17, changeVersion }: {
+    topRef: React.RefObject<HTMLElement>,
+    findRef: React.RefObject<HTMLElement>,
+    is17: boolean,
+    changeVersion: (event: React.ChangeEvent<HTMLInputElement>) => void,
+}) => {
     const MIN_NUMBER = 1;
     const MAX_NUMBER = 91131;
     const numberRef = React.useRef<HTMLInputElement>(null);
@@ -487,6 +496,12 @@ const FindPart = ({ topRef, findRef, is17 }: { topRef: React.RefObject<HTMLEleme
             if (topRef.current) topRef.current.scrollIntoView({ behavior: "smooth" });
         }, 100);
     }, [selectedSeed]);
+    const onVersionChange = React.useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+        changeVersion(event);
+        setTimeout(() => {
+            if (findRef.current) findRef.current.scrollIntoView({ behavior: "smooth" });
+        }, 100);
+    }, [changeVersion]);
     React.useEffect(() => {
         if (universeList != null && universeList.length) {
             if (starSelectRef.current != null) starSelectRef.current.scrollIntoView({ behavior: "smooth" });
@@ -499,9 +514,25 @@ const FindPart = ({ topRef, findRef, is17 }: { topRef: React.RefObject<HTMLEleme
     return (
         <Box id="find-part" textAlign="center" ref={findRef}>
             <Typography variant="h5" component="p" sx={{ margin: "0.4em 0" }}>↓ ENTER INFO BELOW TO FIND A DAY ↓</Typography>
+            <RadioGroup
+                sx={{ display: "inline-block", textAlign: "center" }}
+                value={is17 ? "17" : "pre17"}
+                onChange={onVersionChange}>
+                <FormControlLabel
+                    value="pre17"
+                    control={<Radio />}
+                    label="14/15/16"
+                    sx={{ textAlign: "left" }} />
+                <FormControlLabel
+                    value="17"
+                    control={<Radio />}
+                    label="17Preview"
+                    sx={{ textAlign: "left" }} />
+                <br />
+            </RadioGroup>
             <p>
                 Fill in the information based on the first line on the screen, e.g.<br />
-                STAR: Lollipop Penultima (<b>{is17 ? "17" : "VIC"}-60001</b>)
+                STAR: {is17 ? "Quincetart-(Draft) C 3726" : "Lollipop Penultima"} (<b>{is17 ? "17" : "VIC"}-60001</b>)
             </p>
             <Card sx={{ borderRadius: "16px", display: "inline-block" }}>
                 <Box sx={{ display: "inline-flex", flexDirection: "row", padding: "0 8px", alignItems: "center" }}>
@@ -665,7 +696,8 @@ const AppContent = ({ setTheme, is17, set17 }: { setTheme: (_: number) => void, 
             <FindPart
                 topRef={topRef}
                 findRef={findPartRef}
-                is17={is17} />
+                is17={is17}
+                changeVersion={onVersionChange} />
             <Link href="#top" onClick={e => { if (topRef.current) { e.preventDefault(); topRef.current.scrollIntoView({ behavior: "smooth" }) } }}>Back to Top</Link>
             {" | "}
             <Link target="_blank" href="https://github.com/lll69/landroid-web">Source Code<OpenInNew fontSize="inherit" /></Link>
