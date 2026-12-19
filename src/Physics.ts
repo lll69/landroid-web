@@ -144,7 +144,7 @@ export class Container implements Constraint {
 
 export class Simulator {
     readonly randomSeed: IBI;
-    readonly randomSeedMod: IBI;
+    readonly randomSeedMod: string;
     private wallClockMillis: number = 0;
     now: number = 0;
     dt: number = 0;
@@ -155,7 +155,7 @@ export class Simulator {
 
     constructor(randomSeed: IBI) {
         this.randomSeed = randomSeed;
-        this.randomSeedMod = randomSeed.remainder(BI(100_000));
+        this.randomSeedMod = randomSeed.remainder(BI(100_000)).toString();
         this.rng = SYSTEM;
         this.rngForInit = newRandom(randomSeed);
     }
