@@ -481,7 +481,7 @@ const FindPart = ({ topRef, findRef, is17, changeVersion }: {
         }
         setUniverseList(universes);
         setSelectedSeed("0");
-    }, []);
+    }, [is17]);
     const onUniverseSelect = React.useCallback((e: SelectChangeEvent<string>) => {
         setSelectedSeed(e.target.value);
     }, []);
@@ -489,7 +489,7 @@ const FindPart = ({ topRef, findRef, is17, changeVersion }: {
         if ((e.key == "Enter" || e.keyCode == 13)) {
             onFindClick();
         }
-    }, []);
+    }, [onFindClick]);
     const viewUniverse = React.useCallback(() => {
         location.hash = "#" + selectedSeed;
         setTimeout(() => {
