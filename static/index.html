@@ -64,6 +64,16 @@
             cursor: pointer;
         }
     </style>
+    <style>
+        a[href^="http://"]::after,
+        a[href^="https://"]::after {
+            content: "↗";
+            vertical-align: super;
+            display: inline-block;
+            margin-left: 0.2em;
+            font-size: 0.8em;
+        }
+    </style>
 </head>
 
 <body>
@@ -126,7 +136,10 @@
         <section>
             <h2>License</h2>
             <p>This project is licensed under the <a href="https://www.apache.org/licenses/LICENSE-2.0.html">Apache License 2.0</a>. This project is not affiliated with Android or Google.</p>
-            <p>The source code for this project can be found <a href="https://github.com/lll69/landroid-web">here</a>.</p>
+            <p>The source code for this project can be found on <a href="https://github.com/lll69/landroid-web">GitHub</a>.</p>
+        </section>
+        <section>
+            <p><a href="https://lll69.github.io/blog/changelogs/landroid-web.html">Changelog</a></p>
         </section>
     </div>
     <script>
