@@ -37,7 +37,7 @@ let setHashEnabled = false;
 
 onmessage = (e: MessageEvent) => {
     if (e.origin === location.origin) {
-        if (e.data.type === "setHashEnabled") {
+        if (e.data.type === "setEggAppEnabled") {
             setHashEnabled = true;
         }
     }
@@ -72,7 +72,7 @@ export default (url: string, minWarp: number, maxWarp: number, Starfield: new (s
             if (setHashEnabled && parent !== null) {
                 parent.postMessage({ type: "setHash", hash: "#" + url }, "/");
             } else {
-                window.open("./#" + url, "_top");
+                window.open("/eggs/#" + url, "_top");
             }
         }, LAUNCH_TIME + 1000);
     }

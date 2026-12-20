@@ -51,7 +51,7 @@ const DEFAULT_LONG_PRESS_TIMEOUT = 500;
 let mCount = 0;
 let isPressed = false;
 let superLongPressTimeout: any;
-let setHashEnabled = false;
+let eggAppEnabled = false;
 const content = document.querySelector("img")!!;
 
 function superLongPress() {
@@ -67,7 +67,7 @@ function superLongPress() {
         superLongPressTimeout = setTimeout(superLongPress, DEFAULT_LONG_PRESS_TIMEOUT);
     } else {
         isPressed = false;
-        if (setHashEnabled && parent !== null) {
+        if (eggAppEnabled && parent != null) {
             parent.postMessage({ type: "setHash", hash: "#Nyandroid" }, "/");
         } else {
             location.href = "Nyandroid.html";
@@ -102,7 +102,12 @@ function onTouch(e: PointerEvent | TouchEvent) {
                 isPressed = false;
                 clearTimeout(superLongPressTimeout);
                 e.preventDefault();
-                alert("Android 4.0: Ice Cream Sandwich");
+                const message = "Android 4.0: Ice Cream Sandwich";
+                if (eggAppEnabled && parent != null) {
+                    parent.postMessage({ type: "showSnackBar", message: message }, "/");
+                } else {
+                    alert(message);
+                }
             }
             break;
         case "pointercancel":
@@ -132,8 +137,8 @@ content.addEventListener("contextmenu", e => e.preventDefault());
 
 onmessage = (e: MessageEvent) => {
     if (e.origin === location.origin) {
-        if (e.data.type === "setHashEnabled") {
-            setHashEnabled = true;
+        if (e.data.type === "setEggAppEnabled") {
+            eggAppEnabled = true;
         }
     }
 }

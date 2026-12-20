@@ -74,11 +74,17 @@ const iframe3List = new Set([
     "Nyandroid",
 ]);
 
+const snackBarPos = {
+    horizontal: "center",
+    vertical: "bottom",
+} as const;
+
 let currentEgg: string | null = null;
 let currentIframe: HTMLIFrameElement | null = null;
 let currentIframe3: HTMLIFrameElement | null = null;
 let currentCanvas: HTMLCanvasElement | null = null;
 let currentCancelFunction: (() => void) | null = null;
+let showSnackBarFunction: ((message: string) => void) | null = null;
 const replaceIcon = (iconUrl: string) => {
     const iconLink = document.querySelector("link[rel=\"shortcut icon\"]") as HTMLLinkElement;
     if (iconLink) {
@@ -136,7 +142,7 @@ const switchToEgg = (name: string | null, setLoad: (loading: boolean) => void, s
                         eggContent3El.className = "animatable-right";
                     }
                     try {
-                        iframe.contentWindow!.postMessage({ type: "setHashEnabled" }, "/");
+                        iframe.contentWindow!.postMessage({ type: "setEggAppEnabled" }, "/");
                     } catch (e) {
                         console.error(e);
                     }
@@ -263,6 +269,12 @@ onmessage = (e: MessageEvent) => {
     if (e.origin === location.origin) {
         if (e.data.type === "setHash") {
             location.hash = e.data.hash;
+        } else if (e.data.type === "showSnackBar") {
+            if (showSnackBarFunction != null) {
+                showSnackBarFunction(e.data.message as string);
+            } else {
+                alert(e.data.message);
+            }
         }
     }
 }
@@ -391,6 +403,9 @@ export default memo(({ P }: { P?: boolean }) => {
     const [loading, setLoading] = useState(false);
     const [showMask, setShowMask] = useState(false);
     const [fsEl, setFsEl] = useState<Element | null | undefined>(null);
+    const [snackBarOpen, setSnackBarOpen] = useState<boolean>(false);
+    const [snackBarMsg, setSnackBarMsg] = useState<string | null>(null);
+    const [snackBarSerial, setSnackBarSerial] = useState<number>(0);
     const toggleFs = useCallback(() => {
         try {
             if (fsEl != null) {
@@ -403,6 +418,9 @@ export default memo(({ P }: { P?: boolean }) => {
             console.error(e);
         }
     }, [fsEl]);
+    const closeSnackBar = useCallback(() => {
+        setSnackBarOpen(false);
+    }, []);
     useEffect(() => {
         document.getElementById("iframe-backdrop")!.hidden = !loading;
     }, [loading]);
@@ -434,6 +452,22 @@ export default memo(({ P }: { P?: boolean }) => {
             document.removeEventListener("mozfullscreenchange", fsChange);
         };
     }, []);
+    useEffect(() => {
+        const showSnackBar = (message: string) => {
+            setSnackBarMsg(message);
+            setSnackBarOpen(true);
+            setSnackBarSerial((snackBarSerial + 1) & 0xffffffff);
+        }
+        const timeout = setTimeout(closeSnackBar, 1500);
+        clearTimeout(timeout);
+        showSnackBarFunction = showSnackBar;
+        return () => {
+            clearTimeout(timeout);
+            if (showSnackBarFunction == showSnackBar) {
+                showSnackBarFunction = null;
+            }
+        }
+    }, [snackBarSerial]);
     return (
         <FillScrollDiv>
             <ThemeProvider theme={theme}>
@@ -469,6 +503,11 @@ export default memo(({ P }: { P?: boolean }) => {
                 <Backdrop
                     sx={(theme) => ({ color: "#fff", zIndex: theme.zIndex.drawer + 1, opacity: "1 !important" })}
                     open={showMask} />
+                <Snackbar
+                    open={snackBarOpen}
+                    message={snackBarMsg}
+                    onClose={closeSnackBar}
+                    anchorOrigin={snackBarPos} />
             </ThemeProvider>
         </FillScrollDiv>
     )

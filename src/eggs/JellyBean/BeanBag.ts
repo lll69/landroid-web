@@ -33,6 +33,7 @@ const DEFAULT_LONG_PRESS_TIMEOUT = 500;
 let isPressed = false;
 let longPressTimeout: any;
 const content = document.querySelector("img")!;
+let showSnackBarEnabled = false;
 
 function longPress() {
     isPressed = false;
@@ -66,7 +67,14 @@ function onTouch(e: PointerEvent | TouchEvent) {
                 isPressed = false;
                 clearTimeout(longPressTimeout);
                 content.src = "j_platlogo.webp";
-                setTimeout(() => alert("Android 4." + (floor(random() * 3) + 1) + "\nJELLY BEAN"), 0);
+                setTimeout(() => {
+                    const message = "Android 4." + (floor(random() * 3) + 1) + "\nJELLY BEAN";
+                    if (showSnackBarEnabled && parent != null) {
+                        parent.postMessage({ type: "showSnackBar", message: message }, "/");
+                    } else {
+                        alert(message);
+                    }
+                }, 0);
             }
             break;
         case "pointercancel":
@@ -592,6 +600,14 @@ async function loadAsync() {
         window.addEventListener("resize", resize);
     }
     board.startAnimation();
+}
+
+onmessage = (e: MessageEvent) => {
+    if (e.origin === location.origin) {
+        if (e.data.type === "setEggAppEnabled") {
+            showSnackBarEnabled = true;
+        }
+    }
 }
 
 export { };

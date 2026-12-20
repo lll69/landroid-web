@@ -21,6 +21,7 @@
             height: 100vh;
             object-fit: contain;
             cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
         }
     </style>
 </head>
@@ -28,7 +29,24 @@
 <body>
     <img src="g_platlogo.jpg">
     <script>
-        document.querySelector("img").onclick = () => alert("Zombie art by Jack Larson");
+        (function () {
+            let showSnackBarEnabled = false;
+            onmessage = function (e) {
+                if (e.origin === location.origin) {
+                    if (e.data.type === "setEggAppEnabled") {
+                        showSnackBarEnabled = true;
+                    }
+                }
+            }
+            document.querySelector("img").onclick = function () {
+                const message = "Zombie art by Jack Larson";
+                if (showSnackBarEnabled && parent != null) {
+                    parent.postMessage({ type: "showSnackBar", message: message }, "/");
+                } else {
+                    alert(message);
+                }
+            }
+        })();
     </script>
 </body>
 

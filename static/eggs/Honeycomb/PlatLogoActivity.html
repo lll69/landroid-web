@@ -15,11 +15,13 @@
         body {
             background: transparent;
         }
+
         img {
             width: 100vw;
             height: 100vh;
             object-fit: scale-down;
             cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
         }
     </style>
 </head>
@@ -27,7 +29,24 @@
 <body>
     <img src="h_platlogo.webp">
     <script>
-        document.querySelector("img").onclick = () => alert("REZZZZZZZ...");
+        (function () {
+            let showSnackBarEnabled = false;
+            onmessage = function (e) {
+                if (e.origin === location.origin) {
+                    if (e.data.type === "setEggAppEnabled") {
+                        showSnackBarEnabled = true;
+                    }
+                }
+            }
+            document.querySelector("img").onclick = function () {
+                const message = "REZZZZZZZ...";
+                if (showSnackBarEnabled && parent != null) {
+                    parent.postMessage({ type: "showSnackBar", message: message }, "/");
+                } else {
+                    alert(message);
+                }
+            }
+        })();
     </script>
 </body>
 
