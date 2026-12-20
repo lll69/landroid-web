@@ -500,7 +500,6 @@ export default memo(({ P }: { P?: boolean }) => {
             setSnackBarSerial((snackBarSerial + 1) & 0xffffffff);
         }
         const timeout = setTimeout(closeSnackBar, 1500);
-        clearTimeout(timeout);
         showSnackBarFunction = showSnackBar;
         return () => {
             clearTimeout(timeout);
