@@ -5,6 +5,7 @@
 
     {%- if site.author or site.description %}
     <div class="footer-col-wrapper">
+      {%- if site.author.name or site.author.email %}
       <div class="footer-col">
         <ul class="contact-list">
           {% if site.author.name -%}
@@ -15,6 +16,7 @@
           {%- endif %}
         </ul>
       </div>
+      {%- endif %}
       <div class="footer-col">
         <p>{{ site.description | escape }}</p>
       </div>
