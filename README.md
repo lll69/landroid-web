@@ -47,5 +47,11 @@ To make it easier to play, a widget was added to the bottom right corner of the 
 * Auto Pilot: Set whether to enable auto-driving. This option is available in both 15/16 Easter Eggs.
 * Pause: Check this to pause the game. After that, you can switch to other browser tabs or move the browser to the background. Note that on mobile devices, tabs left in the background for too long may be closed by the browser.
 
+## Browser Requirements
+
+Some very old browsers, like those from decades ago, might not be able to use this site properly. Check the [Browser Requirements](static/browsers.md) page for details.
+
+If you want to add support for your old browser or platform, you can get in touch through [GitHub Issues](https://github.com/lll69/landroid-web/issues).
+
 ## License
 This project is licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0.html). This project is not affiliated with Android or Google.
