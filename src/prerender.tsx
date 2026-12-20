@@ -70,23 +70,7 @@ transform: translate(100%, 0);
 `}</style>
             </head>
             <body>
-                <div id="root" className="animatable-mid">
-                    <Backdrop
-                        sx={(theme) => ({ color: "#fff", zIndex: theme.zIndex.drawer + 1, opacity: "1 !important", backdropFilter: "blur(4px)" })}
-                        open>
-                        <CircularProgress color="inherit" />
-                    </Backdrop>
-                    <EggsApp P />
-                </div>
-                <div id="egg-content" className="animatable-right"></div>
-                <div id="egg-content3" className="animatable-right"></div>
-                <div id="iframe-backdrop" hidden>
-                    <Backdrop
-                        sx={(theme) => ({ color: "#fff", zIndex: theme.zIndex.drawer + 1, opacity: "1 !important" })}
-                        open>
-                        <CircularProgress color="inherit" />
-                    </Backdrop>
-                </div>
+                <EggsApp P />
                 <script src="/playerLoad.js"></script>
                 {(manifest["eggs/index"] as string[]).map(src => <script src={"/" + src}></script>)}
                 <script defer async src="/counter.js"></script>

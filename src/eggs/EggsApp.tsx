@@ -393,7 +393,7 @@ const EggsPart = memo(({ P }: { P?: boolean }) => {
     </Box>);
 })
 
-export default memo(({ P }: { P?: boolean }) => {
+const App = memo(({ P }: { P?: boolean }) => {
     const darkMode = useMediaQuery("(prefers-color-scheme: dark)");
     const theme = useMemo(() => createTheme({
         palette: {
@@ -403,9 +403,6 @@ export default memo(({ P }: { P?: boolean }) => {
     const [loading, setLoading] = useState(false);
     const [showMask, setShowMask] = useState(false);
     const [fsEl, setFsEl] = useState<Element | null | undefined>(null);
-    const [snackBarOpen, setSnackBarOpen] = useState<boolean>(false);
-    const [snackBarMsg, setSnackBarMsg] = useState<string | null>(null);
-    const [snackBarSerial, setSnackBarSerial] = useState<number>(0);
     const toggleFs = useCallback(() => {
         try {
             if (fsEl != null) {
@@ -418,9 +415,6 @@ export default memo(({ P }: { P?: boolean }) => {
             console.error(e);
         }
     }, [fsEl]);
-    const closeSnackBar = useCallback(() => {
-        setSnackBarOpen(false);
-    }, []);
     useEffect(() => {
         document.getElementById("iframe-backdrop")!.hidden = !loading;
     }, [loading]);
@@ -452,22 +446,6 @@ export default memo(({ P }: { P?: boolean }) => {
             document.removeEventListener("mozfullscreenchange", fsChange);
         };
     }, []);
-    useEffect(() => {
-        const showSnackBar = (message: string) => {
-            setSnackBarMsg(message);
-            setSnackBarOpen(true);
-            setSnackBarSerial((snackBarSerial + 1) & 0xffffffff);
-        }
-        const timeout = setTimeout(closeSnackBar, 1500);
-        clearTimeout(timeout);
-        showSnackBarFunction = showSnackBar;
-        return () => {
-            clearTimeout(timeout);
-            if (showSnackBarFunction == showSnackBar) {
-                showSnackBarFunction = null;
-            }
-        }
-    }, [snackBarSerial]);
     return (
         <FillScrollDiv>
             <ThemeProvider theme={theme}>
@@ -503,12 +481,56 @@ export default memo(({ P }: { P?: boolean }) => {
                 <Backdrop
                     sx={(theme) => ({ color: "#fff", zIndex: theme.zIndex.drawer + 1, opacity: "1 !important" })}
                     open={showMask} />
-                <Snackbar
-                    open={snackBarOpen}
-                    message={snackBarMsg}
-                    onClose={closeSnackBar}
-                    anchorOrigin={snackBarPos} />
             </ThemeProvider>
         </FillScrollDiv>
     )
+});
+
+export default memo(({ P }: { P?: boolean }) => {
+    const [snackBarOpen, setSnackBarOpen] = useState<boolean>(false);
+    const [snackBarMsg, setSnackBarMsg] = useState<string | null>(null);
+    const [snackBarSerial, setSnackBarSerial] = useState<number>(0);
+    const closeSnackBar = useCallback(() => {
+        setSnackBarOpen(false);
+    }, []);
+    useEffect(() => {
+        const showSnackBar = (message: string) => {
+            setSnackBarMsg(message);
+            setSnackBarOpen(true);
+            setSnackBarSerial((snackBarSerial + 1) & 0xffffffff);
+        }
+        const timeout = setTimeout(closeSnackBar, 1500);
+        clearTimeout(timeout);
+        showSnackBarFunction = showSnackBar;
+        return () => {
+            clearTimeout(timeout);
+            if (showSnackBarFunction == showSnackBar) {
+                showSnackBarFunction = null;
+            }
+        }
+    }, [snackBarSerial]);
+    return (<>
+        <div id="root" className="animatable-mid">
+            <Backdrop
+                sx={(theme) => ({ color: "#fff", zIndex: theme.zIndex.drawer + 1, opacity: "1 !important", backdropFilter: "blur(4px)" })}
+                open>
+                <CircularProgress color="inherit" />
+            </Backdrop>
+            <App P={P} />
+        </div>
+        <div id="egg-content" className="animatable-right"></div>
+        <div id="egg-content3" className="animatable-right"></div>
+        <div id="iframe-backdrop" hidden>
+            <Backdrop
+                sx={(theme) => ({ color: "#fff", zIndex: theme.zIndex.drawer + 1, opacity: "1 !important" })}
+                open>
+                <CircularProgress color="inherit" />
+            </Backdrop>
+        </div>
+        <Snackbar
+            open={snackBarOpen}
+            message={snackBarMsg}
+            onClose={closeSnackBar}
+            anchorOrigin={snackBarPos} />
+    </>);
 });
