@@ -27,5 +27,25 @@ By using the above information, you can use the spaceship to search for celestia
 
 [Advanced options](https://landroid.js.org/)
 
+## Notes on FPS, vFPS, cFPS
+
+Below is an introduction to the FPS, vFPS, and cFPS displayed in the top left corner of 14/15/16 Easter Eggs.
+
+* FPS: The frame rate at which the screen renders, which determines how smooth the visuals are.
+* vFPS: The number of simulated frames per second in the virtual world. If the number is too low, physics simulations might run into bugs. Currently, it's capped at 41 or higher to avoid physics simulation bugs, even if the screen's rendering frame rate is lower than this.
+* cFPS: The number of frames the virtual world simulates per real second. This number increases if you set a multiplier. The higher the number, the more load on the CPU. This number only shows up with controls in 15/16 Easter Egg.
+
+## Notes on the bottom-right controls in 15/16 Easter Egg
+
+To make it easier to play, a widget was added to the bottom right corner of the 15/16 Easter Egg. You can show the widget by scrolling your mouse wheel or using two fingers on the touchscreen. The widget will automatically hide after 2 seconds of inactivity.
+
+* Speed Control: Set the speed of the virtual world here, from 0.05x to 50.95x.
+* Zoom Control: Choose from Fixed zoom, Dynamic zoom, or Manual zoom.
+    - Fixed zoom: This is the default option. Zoom is fixed and can't be adjusted with the mouse wheel or two fingers.
+    - Dynamic zoom: Zoom changes based on the distance to the nearest planet. In the 16 (Baklava) Easter Egg, this option is automatically applied when autopilot is on.
+    - Manual zoom: Zoom freely using the mouse wheel or two fingers.
+* Auto Pilot: Set whether to enable auto-driving. This option is available in both 15/16 Easter Eggs.
+* Pause: Check this to pause the game. After that, you can switch to other browser tabs or move the browser to the background. Note that on mobile devices, tabs left in the background for too long may be closed by the browser.
+
 ## License
 This project is licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0.html). This project is not affiliated with Android or Google.
