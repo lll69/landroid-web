@@ -458,7 +458,13 @@ export default memo(({ P }: { P?: boolean }) => {
                         intended to organize the various versions of Android Easter Eggs.
                         The goal is to allow most devices to experience different versions of the Easter Eggs on the web.
                     </p>
-                    <p><Link target="_blank" href="https://github.com/lll69/landroid-web">Source Code<OpenInNew fontSize="inherit" /></Link></p>
+                    <p>
+                        <Link href="/">Home</Link>
+                        {" | "}
+                        <Link target="_blank" href="https://github.com/lll69/landroid-web">GitHub<OpenInNew fontSize="inherit" /></Link>
+                        {" | "}
+                        <Link target="_blank" href="https://lll69.github.io/blog/changelogs/landroid-web.html">Changelog<OpenInNew fontSize="inherit" /></Link>
+                    </p>
                 </Container>
                 <Backdrop
                     sx={(theme) => ({ color: "#fff", zIndex: theme.zIndex.drawer + 1, opacity: "1 !important" })}

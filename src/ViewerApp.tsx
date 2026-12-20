@@ -700,7 +700,6 @@ const AppContent = ({ setTheme, is17, set17 }: { setTheme: (_: number) => void, 
                 changeVersion={onVersionChange} />
             <Link href="#top" onClick={e => { if (topRef.current) { e.preventDefault(); topRef.current.scrollIntoView({ behavior: "smooth" }) } }}>Back to Top</Link>
             {" | "}
-            <Link target="_blank" href="https://github.com/lll69/landroid-web">Source Code<OpenInNew fontSize="inherit" /></Link>
             <DialogPart
                 seed={seed}
                 show={showDialog}
@@ -738,6 +737,12 @@ export default ({ P, in17 }: { P?: boolean, in17?: boolean }) => {
                         <Typography variant="h5" component="p" gutterBottom>↓ SELECT A DATE BELOW TO VIEW THE CONTENT ↓</Typography>
                     </center>
                     {P ? <center><CircularProgress /></center> : <AppContent setTheme={setThemeIndex} is17={use17} set17={setUse17} />}
+                    <noscript><center>You need to enable JavaScript to run this app.</center></noscript>
+                    <Link href="/">Home</Link>
+                    {" | "}
+                    <Link target="_blank" href="https://github.com/lll69/landroid-web">GitHub<OpenInNew fontSize="inherit" /></Link>
+                    {" | "}
+                    <Link target="_blank" href="https://lll69.github.io/blog/changelogs/landroid-web.html">Changelog<OpenInNew fontSize="inherit" /></Link>
                 </Box>
             </Container>
         </ThemeProvider>
