@@ -70,7 +70,9 @@ transform: translate(100%, 0);
 `}</style>
             </head>
             <body>
-                <EggsApp P />
+                <span id="root">
+                    <EggsApp P />
+                </span>
                 <script src="/playerLoad.js"></script>
                 {(manifest["eggs/index"] as string[]).map(src => <script src={"/" + src}></script>)}
                 <script defer async src="/counter.js"></script>

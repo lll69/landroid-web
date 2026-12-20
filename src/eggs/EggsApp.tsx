@@ -92,7 +92,7 @@ const replaceIcon = (iconUrl: string) => {
     }
 }
 const switchToEgg = (name: string | null, setLoad: (loading: boolean) => void, setMask: (mask: boolean) => void) => {
-    const rootEl = document.getElementById("root") as HTMLDivElement;
+    const rootEl = document.getElementById("root-div") as HTMLDivElement;
     const eggContentEl = document.getElementById("egg-content") as HTMLDivElement;
     const eggContent3El = document.getElementById("egg-content3") as HTMLDivElement;
     if (name !== null) {
@@ -510,12 +510,12 @@ export default memo(({ P }: { P?: boolean }) => {
         }
     }, [snackBarSerial]);
     return (<>
-        <div id="root" className="animatable-mid">
-            <Backdrop
+        <div id="root-div" className="animatable-mid">
+            {P && (<Backdrop
                 sx={(theme) => ({ color: "#fff", zIndex: theme.zIndex.drawer + 1, opacity: "1 !important", backdropFilter: "blur(4px)" })}
                 open>
                 <CircularProgress color="inherit" />
-            </Backdrop>
+            </Backdrop>)}
             <App P={P} />
         </div>
         <div id="egg-content" className="animatable-right"></div>
