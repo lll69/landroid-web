@@ -386,7 +386,6 @@ const EggsPart = memo(({ P }: { P?: boolean }) => {
         {VERSIONS.map((group: VersionGroup, index: number) => (<EggGroupCard key={index} P={P} group={group} index={index} click={onItemClick} />))}
         <Snackbar
             open={message !== null}
-            autoHideDuration={2000}
             onClose={closeSnackbar}
             message={message}
             anchorOrigin={{ vertical: "bottom", horizontal: "center" }} />
