@@ -1,4 +1,7 @@
-# Browser Requirements for LAndroid-Web
+---
+title: Browser Requirements for LAndroid-Web
+exclude_nav: true
+---
 
 The following compatibility data comes from [MDN↗](https://developer.mozilla.org/).
 
