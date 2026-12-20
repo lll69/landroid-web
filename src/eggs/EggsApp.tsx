@@ -95,6 +95,7 @@ const switchToEgg = (name: string | null, setLoad: (loading: boolean) => void, s
     const rootEl = document.getElementById("root-div") as HTMLDivElement;
     const eggContentEl = document.getElementById("egg-content") as HTMLDivElement;
     const eggContent3El = document.getElementById("egg-content3") as HTMLDivElement;
+    let newIframe: HTMLIFrameElement | undefined;
     if (name !== null) {
         if (titleMap[name] !== undefined) {
             document.title = titleMap[name];
@@ -119,6 +120,7 @@ const switchToEgg = (name: string | null, setLoad: (loading: boolean) => void, s
                 }
             } else {
                 iframe = document.createElement("iframe");
+                newIframe = iframe;
                 iframe.width = iframe.height = "100%";
                 iframe.frameBorder = "0";
                 iframe.style.display = "block";
@@ -174,9 +176,16 @@ const switchToEgg = (name: string | null, setLoad: (loading: boolean) => void, s
                     currentIframe3.onload = null;
                     currentIframe3.onerror = null;
                     currentIframe3 = null;
-                    setTimeout(() => {
-                        if (currentIframe3 === null) eggContent3El.innerHTML = "";
-                    }, 200);
+                    const timedClear = () => {
+                        setTimeout(() => {
+                            if (currentIframe3 === null) eggContent3El.innerHTML = "";
+                        }, 200)
+                    };
+                    if (newIframe) {
+                        newIframe.addEventListener("load", timedClear);
+                    } else {
+                        timedClear();
+                    }
                 }
             }
             setLoad(true);
@@ -259,10 +268,17 @@ const switchToEgg = (name: string | null, setLoad: (loading: boolean) => void, s
     rootEl.className = "animatable-mid";
     eggContentEl.className = "animatable-right";
     eggContent3El.className = "animatable-right";
-    setTimeout(() => {
-        if (currentIframe === null && currentCanvas === null) eggContentEl.innerHTML = "";
-        if (currentIframe3 === null) eggContent3El.innerHTML = "";
-    }, 200);
+    const timedClear = () => {
+        setTimeout(() => {
+            if (currentIframe === null && currentCanvas === null) eggContentEl.innerHTML = "";
+            if (currentIframe3 === null) eggContent3El.innerHTML = "";
+        }, 200);
+    }
+    if (newIframe) {
+        newIframe.addEventListener("load", timedClear);
+    } else {
+        timedClear();
+    }
 }
 
 onmessage = (e: MessageEvent) => {
