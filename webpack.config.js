@@ -120,7 +120,17 @@ export default {
           compress: {
             passes: 5
           }
-        }
+        },
+        exclude: "playerLoad.js"
+      }),
+      new TerserPlugin({
+        terserOptions: {
+          compress: true,
+          mangle: false,
+          ie8: true,
+          ecma: 5,
+        },
+        include: "playerLoad.js"
       }),
       new HtmlMinimizerPlugin({
         minimizerOptions: {
