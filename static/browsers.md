@@ -3,7 +3,7 @@ title: Browser Requirements for LAndroid-Web
 exclude_nav: true
 ---
 
-The following compatibility data comes from [MDN↗](https://developer.mozilla.org/).
+The following compatibility data comes from [MDN](https://developer.mozilla.org/).
 
 To use this site, your browser must support features marked as **Required**.  
 It's recommended to use a browser that supports features marked as **Recommended**; otherwise, some functions might not work, or you could run into UI or performance issues.

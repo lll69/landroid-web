@@ -1,1 +1,11 @@
 <script defer async src="/counter.js"></script>
+<style>
+    a[href^="http://"]::after,
+    a[href^="https://"]::after {
+        content: "↗";
+        vertical-align: super;
+        display: inline-block;
+        margin-left: 0.2em;
+        font-size: 0.8em;
+    }
+</style>
