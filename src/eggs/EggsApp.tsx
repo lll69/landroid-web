@@ -446,12 +446,9 @@ const App = memo(({ P }: { P?: boolean }) => {
             setFsEl(document.fullscreenElement || document["webkitFullscreenElement"] || document["mozFullScreenElement"]);
         };
         addEventListener("hashchange", hashChange);
-        if (window.hasOwnProperty("onfullscreenchange")) {
-            document.addEventListener("fullscreenchange", fsChange);
-        } else {
-            document.addEventListener("webkitfullscreenchange", fsChange);
-            document.addEventListener("mozfullscreenchange", fsChange);
-        }
+        document.addEventListener("fullscreenchange", fsChange);
+        document.addEventListener("webkitfullscreenchange", fsChange);
+        document.addEventListener("mozfullscreenchange", fsChange);
         hashChange();
         fsChange();
         return () => {
