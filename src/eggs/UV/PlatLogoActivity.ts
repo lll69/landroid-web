@@ -52,11 +52,40 @@ export default (url: string, minWarp: number, maxWarp: number, Starfield: new (s
     let isPressed = false;
     let mLaunchNextStage = -1;
     let mWarpAnim = -1;
+    let buttonCreated = false;
+    let buttonCreateTryCount = 0;
 
     const mStarfield = new Starfield(devicePixelRatio * 2);
     mStarfield.setVelocity(
         200 * (random() - 0.5),
         200 * (random() - 0.5));
+
+    function launchNextStage() {
+        stopWarp();
+        if (setHashEnabled && parent !== null) {
+            parent.postMessage({ type: "setHash", hash: "#" + url }, "/");
+        } else {
+            window.open("/eggs/#" + url, "_top");
+        }
+    }
+
+    function createButton() {
+        if (!buttonCreated) {
+            buttonCreated = true;
+            const button = document.createElement("button");
+            button.textContent = "Skip Animation";
+            button.style.position = "fixed";
+            button.style.left = button.style.top = "0";
+            button.addEventListener("click", launchNextStage);
+            document.body.appendChild(button);
+        }
+    }
+
+    function createButtonIfNeeded() {
+        if (!buttonCreated && ++buttonCreateTryCount >= 3) {
+            createButton();
+        }
+    }
 
     function stopWarp() {
         mWarpAnim = -1;
@@ -67,14 +96,7 @@ export default (url: string, minWarp: number, maxWarp: number, Starfield: new (s
     function startWarp() {
         stopWarp();
         mWarpAnim = performance.now();
-        mLaunchNextStage = setTimeout(() => {
-            stopWarp();
-            if (setHashEnabled && parent !== null) {
-                parent.postMessage({ type: "setHash", hash: "#" + url }, "/");
-            } else {
-                window.open("/eggs/#" + url, "_top");
-            }
-        }, LAUNCH_TIME + 1000);
+        mLaunchNextStage = setTimeout(launchNextStage, LAUNCH_TIME + 1000);
     }
 
     function onTouch(e: PointerEvent | TouchEvent | KeyboardEvent) {
@@ -101,6 +123,7 @@ export default (url: string, minWarp: number, maxWarp: number, Starfield: new (s
                 if (isPressed) {
                     isPressed = false;
                     stopWarp();
+                    createButtonIfNeeded();
                 }
                 break;
             case "keydown":
@@ -118,6 +141,7 @@ export default (url: string, minWarp: number, maxWarp: number, Starfield: new (s
                     if (!(e as KeyboardEvent).repeat && isPressed) {
                         isPressed = false;
                         stopWarp();
+                        createButtonIfNeeded();
                     }
                 }
                 break;
@@ -142,7 +166,10 @@ export default (url: string, minWarp: number, maxWarp: number, Starfield: new (s
     document.body.addEventListener("keyup", onTouch);
     canvas.addEventListener("keydown", onTouch);
     canvas.addEventListener("keyup", onTouch);
-    content.addEventListener("contextmenu", e => { if (!e.shiftKey) e.preventDefault() });
+    content.addEventListener("contextmenu", e => {
+        if (!e.shiftKey) e.preventDefault();
+        createButton();
+    });
 
     function drawStarfield() {
         mStarfield.draw(ctx);

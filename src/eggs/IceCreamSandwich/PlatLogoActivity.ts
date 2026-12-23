@@ -52,7 +52,18 @@ let mCount = 0;
 let isPressed = false;
 let superLongPressTimeout: any;
 let eggAppEnabled = false;
+let buttonCreated = false;
+let buttonCreateTryCount = 0;
+
 const content = document.querySelector("img")!!;
+
+function launchNextStage() {
+    if (eggAppEnabled && parent != null) {
+        parent.postMessage({ type: "setHash", hash: "#Nyandroid" }, "/");
+    } else {
+        location.href = "Nyandroid.html";
+    }
+}
 
 function superLongPress() {
     mCount++;
@@ -67,11 +78,25 @@ function superLongPress() {
         superLongPressTimeout = setTimeout(superLongPress, DEFAULT_LONG_PRESS_TIMEOUT);
     } else {
         isPressed = false;
-        if (eggAppEnabled && parent != null) {
-            parent.postMessage({ type: "setHash", hash: "#Nyandroid" }, "/");
-        } else {
-            location.href = "Nyandroid.html";
-        }
+        launchNextStage();
+    }
+}
+
+function createButton() {
+    if (!buttonCreated) {
+        buttonCreated = true;
+        const button = document.createElement("button");
+        button.textContent = "Skip Animation";
+        button.style.position = "fixed";
+        button.style.left = button.style.top = "0";
+        button.addEventListener("click", launchNextStage);
+        document.body.appendChild(button);
+    }
+}
+
+function createButtonIfNeeded() {
+    if (!buttonCreated && ++buttonCreateTryCount >= 3) {
+        createButton();
     }
 }
 
@@ -108,6 +133,7 @@ function onTouch(e: PointerEvent | TouchEvent) {
                 } else {
                     alert(message);
                 }
+                createButtonIfNeeded();
             }
             break;
         case "pointercancel":
@@ -117,6 +143,7 @@ function onTouch(e: PointerEvent | TouchEvent) {
                 isPressed = false;
                 clearTimeout(superLongPressTimeout);
                 e.preventDefault();
+                createButtonIfNeeded();
             }
             break;
     }
@@ -133,7 +160,10 @@ if (window.hasOwnProperty("onpointermove")) {
 content.addEventListener("touchstart", onTouch);
 content.addEventListener("touchend", onTouch);
 content.addEventListener("touchcancel", onTouch);
-content.addEventListener("contextmenu", e => e.preventDefault());
+content.addEventListener("contextmenu", e => {
+    if (!e.shiftKey) e.preventDefault();
+    createButton();
+});
 
 onmessage = (e: MessageEvent) => {
     if (e.origin === location.origin) {
