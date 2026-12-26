@@ -66,17 +66,19 @@ let DYNAMIC_ZOOM = false;
 
 let playSpeed = 1;
 let camZoom = DEFAULT_CAMERA_ZOOM;
-let cachedMassString = "";
 
 let isBaklava = false;
 let isControlsShow = false;
 let disableSmoothZoom = false;
 
-const atan2 = Math.atan2;
-const floor = Math.floor;
-const max = Math.max;
-const random = Math.random;
-const sqrt = Math.sqrt;
+const {
+    atan2,
+    floor,
+    max,
+    random,
+    sqrt,
+} = Math;
+const createTextNode: typeof document.createTextNode = document.createTextNode.bind(document);
 
 function absN(num: IBI): IBI {
     return num.geq(BI.ZERO) || num.eq(MIN_LONG_BI) ? num : num.negate();
@@ -107,16 +109,55 @@ function Telemetry(universe: VisibleUniverse, autopilot: Autopilot15,
     let bottomVisible = false;
     let startMillis = -1;
     let topTextSize = 9;
-    const topTextNode = document.createTextNode("");
-    topText.appendChild(topTextNode);
     topText.style.fontSize = topText.style.lineHeight = topTextSize + "px";
-    const bottomTextNode = document.createTextNode("");
+    const bottomTextNode = createTextNode("");
     bottomText.appendChild(bottomTextNode);
-    const autopilotTextNode = document.createTextNode("");
+    const autopilotTextNode = createTextNode("");
     autopilotText.appendChild(autopilotTextNode);
     let frames = 0, totalDt = 0;
     let lastFpsTime = 0;
     let fps = 0, vFps = 0, cFps = 0;
+
+    const star = universe.star;
+    topText.appendChild(createTextNode("  STAR: " + star.name + " ("));
+    let lastIsBaklava: boolean | undefined;
+    const versionTextNode = createTextNode("");
+    topText.appendChild(versionTextNode);
+    topText.appendChild(createTextNode(
+        "-" + universe.randomSeedMod + ")\n" +
+        " CLASS: " + StarClassNames[star.cls] + "\n" +
+        "RADIUS: " + floor(star.radius) + "\n" +
+        sprintf("  MASS: %.3e\n", universe.star.mass) +
+        "BODIES: "
+    ));
+    let lastExploredCount: number | undefined;
+    const exploredCountTextNode = createTextNode("");
+    topText.appendChild(exploredCountTextNode);
+    topText.appendChild(createTextNode(
+        " / " + universe.planets.length + "\n" +
+        "   FPS: "
+    ));
+    let lastFps: number | undefined;
+    let lastPaused: boolean | undefined;
+    const fpsTextNode = createTextNode("");
+    topText.appendChild(fpsTextNode);
+    topText.appendChild(createTextNode(
+        "\n" +
+        "  vFPS: "
+    ));
+    let lastVFps: number | undefined;
+    const vFpsTextNode = createTextNode("");
+    topText.appendChild(vFpsTextNode);
+    let lastIsControlsShow: boolean | undefined;
+    let lastCFps: number | undefined;
+    let lastSpeed: number | undefined;
+    topText.appendChild(createTextNode("\n"));
+    const cFpsTextNode = createTextNode("");
+    topText.appendChild(cFpsTextNode);
+    topText.appendChild(createTextNode("\n"));
+    const exploredTextNode = createTextNode("");
+    topText.appendChild(exploredTextNode);
+
     return (millis: number) => {
         if (startMillis === -1) {
             startMillis = millis;
@@ -158,25 +199,44 @@ function Telemetry(universe: VisibleUniverse, autopilot: Autopilot15,
         }
         frames++;
         totalDt += universe.dt;
-        const star = universe.star;
-        const explored = universe.planets
-            .filter(it => it.explored)
-            .map(it => "  BODY: " + it.name + "\n" +
-                "  TYPE: " + it.description + "\n" +
-                "  ATMO: " + it.atmosphere + "\n" +
-                " FAUNA: " + it.fauna + "\n" +
-                " FLORA: " + it.flora + "\n");
-        const topString = "  STAR: " + star.name + " (" + (isBaklava ? "16" : "VIC") + "-" + universe.randomSeedMod + ")\n" +
-            " CLASS: " + StarClassNames[star.cls] + "\n" +
-            "RADIUS: " + floor(star.radius) + "\n" +
-            cachedMassString +
-            "BODIES: " + explored.length + " / " + universe.planets.length + "\n" +
-            "   FPS: " + ((universe.realDt * playSpeed) === 0 ? "Paused" : fps.toFixed(1)) + "\n" +
-            "  vFPS: " + ((universe.dt * playSpeed) === 0 ? "Paused" : vFps.toFixed(1)) + "\n" +
-            (isControlsShow ? "  cFPS: " + ((universe.dt * playSpeed) === 0 ? "Paused" : cFps.toFixed(1)) + "\n SPEED: " + playSpeed.toFixed(2) + "x" : "\n")
-            + "\n"
-            + explored.join("\n");
-        topTextNode.textContent = topString;
+        let exploredLength = 0;
+        for (const planet of universe.planets) {
+            if (planet.explored) exploredLength++;
+        }
+
+        if (isBaklava !== lastIsBaklava) {
+            versionTextNode.textContent = isBaklava ? "16" : "VIC";
+        }
+        lastIsBaklava = isBaklava;
+        if (exploredLength !== lastExploredCount) {
+            exploredCountTextNode.textContent = String(exploredLength);
+            exploredTextNode.textContent = universe.planets
+                .filter(it => it.explored)
+                .map(it => "  BODY: " + it.name + "\n" +
+                    "  TYPE: " + it.description + "\n" +
+                    "  ATMO: " + it.atmosphere + "\n" +
+                    " FAUNA: " + it.fauna + "\n" +
+                    " FLORA: " + it.flora + "\n")
+                .join("\n");
+        }
+        lastExploredCount = exploredLength;
+        const newPaused = (universe.realDt * universe.dt * playSpeed) === 0;
+        if (newPaused !== lastPaused || fps !== lastFps) {
+            fpsTextNode.textContent = (newPaused ? "Paused" : fps.toFixed(1));
+        }
+        if (newPaused !== lastPaused || vFps !== lastVFps) {
+            vFpsTextNode.textContent = (newPaused ? "Paused" : vFps.toFixed(1));
+        }
+        if (newPaused !== lastPaused || isControlsShow !== lastIsControlsShow || cFps !== lastCFps || playSpeed !== lastSpeed) {
+            cFpsTextNode.textContent = (isControlsShow ? "  cFPS: " + (newPaused ? "Paused" : cFps.toFixed(1)) + "\n SPEED: " + playSpeed.toFixed(2) + "x" : "\n");
+        }
+        lastPaused = newPaused;
+        lastFps = fps;
+        lastVFps = vFps;
+        lastCFps = cFps;
+        lastIsControlsShow = isControlsShow;
+        lastSpeed = playSpeed;
+
         const ship = universe.ship;
         const closest = universe.closestPlanet();
         const distToClosest = floor(closest.pos.distance(ship.pos));
@@ -194,7 +254,7 @@ function Telemetry(universe: VisibleUniverse, autopilot: Autopilot15,
         bottomTextNode.textContent = bottomString;
 
         if (topTextSize > 8) {
-            if (topText.clientHeight + bottomText.clientHeight > canvasElement.clientHeight) {
+            if (topText.clientHeight + bottomText.clientHeight + autopilotText.clientHeight > canvasElement.clientHeight) {
                 topTextSize = 8;
                 topText.style.fontSize = topText.style.lineHeight = topTextSize + "px";
             }
@@ -363,7 +423,6 @@ export function MainActivity15(use17Content: boolean,
     } else {
         universe.initRandom();
     }
-    cachedMassString = sprintf("  MASS: %.3e\n", universe.star.mass);
 
     const space = Spaaaace(universe, zoomedDrawScope);
 
