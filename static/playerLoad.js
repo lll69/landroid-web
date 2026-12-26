@@ -77,7 +77,7 @@
             }
             if (requiredFeatures.length <= 0) {
                 text = document.createElement("p");
-                text.innerHTML = "The game is still loading...<br>If it still hasn't loaded after a few minutes, your browser might be too old.";
+                text.innerHTML = "The game is still loading...<br>If it still hasn't loaded after a few minutes, your browser might be too old or your internet connection is bad.";
                 loadingElement.appendChild(text);
             }
         }
