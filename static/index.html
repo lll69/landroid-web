@@ -21,11 +21,11 @@
             text-decoration: underline;
         }
 
-        .daily-radio+label+.daily-seed {
+        .daily-seed {
             display: none;
         }
 
-        .daily-radio:checked+label+.daily-seed {
+        .daily-radio:checked ~ .daily-seed {
             display: inline;
         }
 
@@ -36,19 +36,19 @@
             -ms-user-select: all;
         }
 
-        .fixed-radio+label+.seed-label {
+        .seed-label {
             display: none;
         }
 
-        .fixed-radio:checked+label+.seed-label {
+        .fixed-radio:checked ~ .seed-label {
             display: inline;
         }
 
-        .fixed-radio+label+.seed-label+.seed-range {
+        .seed-range {
             display: none;
         }
 
-        .fixed-radio:checked+label+.seed-label+.seed-range {
+        .fixed-radio:checked ~ .seed-range {
             display: inline;
         }
 
@@ -58,12 +58,12 @@
             cursor: inherit;
         }
 
-        .version14-radio:checked+label+br+label+br+label+br+label+br+.no-flags-normal-label {
+        .version14-radio:checked ~ .no-flags-normal-label {
             display: none;
             visibility: hidden;
         }
 
-        .version14-radio:checked+label+br+label+br+label+br+label+br+.no-flags-normal-label+.no-flags-force-label {
+        .version14-radio:checked ~ .no-flags-force-label {
             display: inline;
             visibility: visible;
         }
