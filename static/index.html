@@ -52,6 +52,22 @@
             display: inline;
         }
 
+        .no-flags-force-label {
+            display: none;
+            visibility: hidden;
+            cursor: inherit;
+        }
+
+        .version14-radio:checked+label+br+label+br+label+br+label+br+.no-flags-normal-label {
+            display: none;
+            visibility: hidden;
+        }
+
+        .version14-radio:checked+label+br+label+br+label+br+label+br+.no-flags-normal-label+.no-flags-force-label {
+            display: inline;
+            visibility: visible;
+        }
+
         label,
         input[type="radio"] {
             cursor: pointer;
@@ -109,11 +125,17 @@
             <h2>Advanced options</h2>
             <fieldset>
                 <legend>Version</legend>
-                <label><input type="radio" name="version" id="version14"> Android 14 (Upside Down Cake)</label>
+                <input class="version14-radio" type="radio" name="version" id="version14">
+                <label for="version14">Android 14 (Upside Down Cake)</label>
                 <br>
                 <label><input type="radio" name="version" id="version15" checked> Android 15 (Vanilla Ice Cream)</label>
                 <br>
                 <label><input type="radio" name="version" id="version16"> Android 16 (Baklava)</label>
+                <br>
+                <label><input type="checkbox" id="use17"> Play 17Preview content</label>
+                <br>
+                <label class="no-flags-normal-label"><input type="checkbox" id="noFlags"> Don't plant flags when landing</label>
+                <label class="no-flags-force-label"><input type="checkbox" disabled checked> Don't plant flags when landing</label>
             </fieldset>
             <fieldset>
                 <legend>Random seed</legend>
@@ -135,12 +157,6 @@
                 <label><input name="zoom" type="radio" id="dynamicZoom"> Dynamic zoom</label>
                 <br>
                 <label><input name="zoom" type="radio" id="manualZoom"> Manual zoom</label>
-            </fieldset>
-            <fieldset>
-                <legend>Miscellaneous</legend>
-                <label><input type="checkbox" id="use17"> Play 17Preview content</label>
-                <br>
-                <label><input type="checkbox" id="noFlags"> Don't plant flags when landing</label>
             </fieldset>
             <br>
             <p>After setting the advanced options, <b>click the button below</b> to run the game with the options.</p>
@@ -275,12 +291,13 @@
             } else {
                 zoomOption = "manual";
             }
-            location.href = "player" + (!document.getElementById("version14").checked ? "15" : "")
+            var is14 = document.getElementById("version14").checked;
+            location.href = "player" + (!is14 ? "15" : "")
                 + ".html#seed=" + seedOption
                 + "&zoom=" + zoomOption
                 + (document.getElementById("version16").checked ? "&is16=1" : "")
                 + (document.getElementById("use17").checked ? "&use17=1" : "")
-                + (document.getElementById("noFlags").checked ? "&flag=0" : "");
+                + ((!is14 && document.getElementById("noFlags").checked) ? "&flag=0" : "");
         });
     </script>
     <script defer async src="/counter.js"></script>
