@@ -11137,12 +11137,6 @@ strong {
   font-weight: var(--base-text-weight-semibold, 600);
 }
 
-fieldset {
-  padding: 0;
-  margin: 0;
-  border: 0;
-}
-
 label {
   font-weight: var(--base-text-weight-semibold, 600);
 }
