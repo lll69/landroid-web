@@ -1,0 +1,7 @@
+plugins:
+  - jekyll-remote-theme
+remote_theme: "jekyll/minima@1e8a445e8fd7280d0fd9d448c0f71c93a2565837"
+minima:
+  skin: auto
+  date_format: "%Y-%m-%d"
+url: https://landroid.js.org
