@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-color-mode="auto" data-light-theme="light" data-dark-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>LAndroid - Android 14(U) 和 15(V)/16 彩蛋游戏在线</title>
+    <meta name="description" content="LAndroid - 在浏览器中在线玩 Android 14(U) 和 Android 15(V)/16(Baklava) 彩蛋游戏！">
+    <link rel="stylesheet" href="style.css">
+    <link rel="shortcut icon" type="image/svg+xml" href="favicon.svg">
+    <style>
+        .play-link {
+            font-size: 1.5em;
+        }
+
+        .play-link-main>button {
+            color: #0366d6;
+        }
+
+        .play-link>button:hover {
+            text-decoration: underline;
+        }
+
+        .daily-seed {
+            display: none;
+        }
+
+        .daily-radio:checked~.daily-seed {
+            display: inline;
+        }
+
+        .seed-code {
+            user-select: all;
+            -moz-user-select: all;
+            -webkit-user-select: all;
+            -ms-user-select: all;
+        }
+
+        .seed-label {
+            display: none;
+        }
+
+        .fixed-radio:checked~.seed-label {
+            display: inline;
+        }
+
+        .seed-range {
+            display: none;
+        }
+
+        .fixed-radio:checked~.seed-range {
+            display: inline;
+        }
+
+        .no-flags-force-label {
+            display: none;
+            visibility: hidden;
+            cursor: inherit;
+        }
+
+        .version14-radio:checked~.no-flags-normal-label {
+            display: none;
+            visibility: hidden;
+        }
+
+        .version14-radio:checked~.no-flags-force-label {
+            display: inline;
+            visibility: visible;
+        }
+
+        label,
+        input[type="radio"] {
+            cursor: pointer;
+        }
+    </style>
+    <style>
+        a[href^="http://"]::after,
+        a[href^="https://"]::after {
+            content: "↗";
+            vertical-align: super;
+            display: inline-block;
+            margin-left: 0.2em;
+            font-size: 0.8em;
+        }
+    </style>
+    <style>
+        /* fix button colors in Chrome/Chromium dark mode */
+        @media (prefers-color-scheme: dark) {
+            button {
+                background-color: #2b2a33;
+                border: 1px solid #767676;
+                border-radius: 4px;
+            }
+
+            button:hover {
+                background-color: #52525e;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-lg px-3 my-5 markdown-body">
+        <h1>LAndroid-Web</h1>
+        <section>
+            <p>在线玩 <b>Android 14 (Upside Down Cake) and Android 15 (Vanilla Ice Cream) / 16 (Baklava) 彩蛋</b>游戏！</p>
+            <a class="play-link play-link-main" href="player.html"><button style="margin-bottom:8px"><b>点此玩 Android 14(U) 彩蛋</b></button></a>
+            <br>
+            <a class="play-link play-link-main" href="player15.html"><button style="margin-bottom:8px"><b>点此玩 Android 15(V) 彩蛋</b></button></a>
+            <br>
+            <a class="play-link play-link-main" href="player15.html#is16=1"><button style="margin-bottom:8px"><b>点此玩 Android 16(Baklava) 彩蛋</b></button></a>
+            <br>
+            <p><a href="viewer.html">Android 14/15/16 彩蛋行星查看器</a></p>
+            <p><a href="eggs/">全屏 / 其他版本的安卓彩蛋</a></p>
+            <p><a href="viewer17.html">17Preview 彩蛋行星查看器</a></p>
+        </section>
+        <section>
+            <h2>介绍</h2>
+            <p>在你的浏览器中使用 LAndroid-Web 玩 Android 14 (Upside Down Cake) 和 Android 15 (Vanilla Ice Cream) / 16 (Baklava) 彩蛋游戏，无需下载。</p>
+            <p>在左下角，你可以看到飞船的当前坐标和速度，以及正在降落的天体。在左上角，你可以看到离你当前位置最近的恒星的名称、类型、半径、质量，以及围绕它运行的天体数量。</p>
+            <p>通过使用上述信息，你可以用飞船在恒星的轨道上搜索天体，然后着陆。如果你愿意，你甚至可以撞上一个天体。</p>
+        </section>
+        <section>
+            <h2>高级选项</h2>
+            <fieldset>
+                <legend>版本</legend>
+                <input class="version14-radio" type="radio" name="version" id="version14">
+                <label for="version14">Android 14 (Upside Down Cake)</label>
+                <br>
+                <label><input type="radio" name="version" id="version15" checked> Android 15 (Vanilla Ice Cream)</label>
+                <br>
+                <label><input type="radio" name="version" id="version16"> Android 16 (Baklava)</label>
+                <br>
+                <label><input type="checkbox" id="use17"> Play 17Preview content</label>
+                <br>
+                <label class="no-flags-normal-label"><input type="checkbox" id="noFlags"> Don't plant flags when landing</label>
+                <label class="no-flags-force-label"><input type="checkbox" disabled checked> Don't plant flags when landing</label>
+            </fieldset>
+            <fieldset>
+                <legend>随机种子</legend>
+                <input class="daily-radio" name="seed" type="radio" id="dailySeed" checked>
+                <label for="dailySeed">Daily (Default) 每天随机（默认）</label>
+                <b class="daily-seed"><br>今天的随机种子: <code class="seed-code" id="dailySeedCode"></code> (<code>yyyyMMdd</code> 月份减1)</b>
+                <br>
+                <label><input name="seed" type="radio" id="evergreenSeed"> Evergreen (每次随机)</label>
+                <br>
+                <input class="fixed-radio" name="seed" type="radio" id="fixedSeed">
+                <label for="fixedSeed">Fixed (固定种子)</label>
+                <label class="seed-label">: <input id="seedInput" type="number" min="-9223372036854775808" max="9223372036854775807" value="5038"></label>
+                <span class="seed-range"><br>允许的种子范围是 <code class="seed-code">-9223372036854775808</code> 到 <code class="seed-code">9223372036854775807</code>。负数且不等于 <code class="seed-code">-9223372036854775808</code> 的种子会被转换为正数。</span>
+            </fieldset>
+            <fieldset>
+                <legend>缩放</legend>
+                <label><input name="zoom" type="radio" id="fixedZoom" checked> Fixed zoom (固定缩放)</label>
+                <br>
+                <label><input name="zoom" type="radio" id="dynamicZoom"> Dynamic zoom (动态缩放)</label>
+                <br>
+                <label><input name="zoom" type="radio" id="manualZoom"> Manual zoom (手动缩放)</label>
+            </fieldset>
+            <br>
+            <p>设置完高级选项后，<b>点击下面的按钮</b>以使用这些选项运行游戏。</p>
+            <button id="playAdvanced" class="play-link">应用高级选项运行游戏</button>
+        </section>
+        <section>
+            <h2>对 FPS、vFPS、cFPS 的说明</h2>
+            下面是对显示在 14/15/16 彩蛋左上角的 FPS、vFPS 和 cFPS 的介绍。
+            <ul>
+                <li>
+                    FPS：屏幕渲染的帧率，决定画面有多流畅。
+                </li>
+                <li>
+                    vFPS：虚拟世界中每秒模拟的帧数。如果这个数字太低，物理模拟可能会出现问题。目前，它被限制在 41 或更高（即使屏幕的渲染帧率低于 41），以避免物理模拟出错。
+                </li>
+                <li>
+                    cFPS：真实世界每秒模拟的虚拟世界帧数。如果你设置了倍数，这个数字会增加。数字越高，对 CPU 的负载越大。这个数字只和 15/16 彩蛋的控件一起显示。
+                </li>
+            </ul>
+        </section>
+        <section>
+            <h2>对 15/16 彩蛋右下角控件的说明</h2>
+            为了让游戏更容易玩，在 15/16 彩蛋的右下角增加了一个小部件。你可以通过滚动鼠标滚轮，或在触摸屏上用两根手指，来显示小部件。小部件在无操作 2 秒后会自动隐藏。
+            <ul>
+                <li>速度控制：在这里设置虚拟世界的速度，从 0.05x 到 50.95x。</li>
+                <li>缩放控制：可选择 Fixed zoom (固定缩放)、Dynamic zoom (动态缩放)、Manual zoom (手动缩放)。
+                    <ul>
+                        <li>
+                            Fixed zoom (固定缩放)：这是默认选项。缩放是固定的，不能用鼠标滚轮或双指调整。
+                        </li>
+                        <li>
+                            Dynamic zoom (动态缩放)：缩放根据与最近行星的距离变化。在 16 (Baklava) 彩蛋中，当 Auto Pilot (自动驾驶) 开启时，这个选项会自动应用。
+                        </li>
+                        <li>Manual zoom (手动缩放)：使用鼠标滚轮或双指自由缩放。</li>
+                    </ul>
+                </li>
+                <li>Auto Pilot (自动驾驶)：设置是否启用自动驾驶。这个选项在 15/16 彩蛋中都可用。</li>
+                <li>
+                    Pause (暂停)：勾选可以暂停游戏。之后，你可以切换到其他浏览器标签页，或将浏览器移到后台。请注意，在移动设备上，长时间处于后台的标签页可能会被浏览器关闭。
+                </li>
+            </ul>
+        </section>
+        <section>
+            <h2>Browser Requirements</h2>
+            <p>Some very old browsers, like those from decades ago, might not be able to use this site properly. Check the <a href="browsers.html">Browser Requirements</a> page for details.</p>
+            <p>If you want to add support for your old browser or platform, you can get in touch through <a href="https://github.com/lll69/landroid-web/issues">GitHub Issues</a>.</p>
+        </section>
+        <section>
+            <h2>License</h2>
+            <p>This project is licensed under the <a href="https://www.apache.org/licenses/LICENSE-2.0.html">Apache License 2.0</a>. This project is not affiliated with Android or Google.</p>
+            <p>The source code for this project can be found on <a href="https://github.com/lll69/landroid-web">GitHub</a>.</p>
+        </section>
+        <section>
+            <p><a href="/">EN</a> | <a href="https://github.com/lll69/landroid-web">GitHub</a> | <a href="https://lll69.github.io/blog/changelogs/landroid-web.html">Changelog</a></p>
+        </section>
+    </div>
+    <script>
+        function dailySeed() {
+            var today = new Date();
+            return today.getFullYear() * 10000 + today.getMonth() * 100 + today.getDate();
+        }
+        document.getElementById("dailySeedCode").innerHTML = dailySeed();
+        document.getElementById("playAdvanced").addEventListener("click", function () {
+            var seedOption;
+            const seedInput = document.getElementById("seedInput");
+            if (document.getElementById("dailySeed").checked) {
+                seedOption = "daily";
+            } else if (document.getElementById("evergreenSeed").checked) {
+                seedOption = "evergreen";
+            } else {
+                var SEED_MAX = "9223372036854775807";
+                var SEED_MIN = "-9223372036854775808";
+                var seed = String(document.getElementById("seedInput").value).trim();
+                var invalid = false;
+                var i;
+                if (seed[0] == "-") {
+                    if (seed.length > SEED_MIN.length || seed.length < 2) {
+                        invalid = true;
+                    } else {
+                        for (i = 1; i < seed.length; i++) {
+                            if (seed[i] < "0" || seed[i] > "9") {
+                                invalid = true;
+                                break;
+                            }
+                        }
+                        if (!invalid) {
+                            if (seed.length == SEED_MIN.length) {
+                                invalid = seed.substring(1) > SEED_MIN.substring(1);
+                            }
+                        }
+                    }
+                } else {
+                    if (seed.length > SEED_MAX.length || seed.length < 1) {
+                        invalid = true;
+                    } else {
+                        for (i = 0; i < seed.length; i++) {
+                            if (seed[i] < "0" || seed[i] > "9") {
+                                invalid = true;
+                                break;
+                            }
+                        }
+                        if (!invalid) {
+                            if (seed.length == SEED_MAX.length) {
+                                invalid = seed > SEED_MAX;
+                            }
+                        }
+                    }
+                }
+                if (invalid) {
+                    alert("无效的种子！有效的种子范围是 -9223372036854775808 到 9223372036854775807。");
+                    seedInput.focus();
+                    seedInput.select();
+                    return;
+                }
+                seedOption = String(seed);
+            }
+            var zoomOption;
+            if (document.getElementById("fixedZoom").checked) {
+                zoomOption = "fixed";
+            } else if (document.getElementById("dynamicZoom").checked) {
+                zoomOption = "dynamic";
+            } else {
+                zoomOption = "manual";
+            }
+            var is14 = document.getElementById("version14").checked;
+            location.href = "player" + (!is14 ? "15" : "")
+                + ".html#seed=" + seedOption
+                + "&zoom=" + zoomOption
+                + (document.getElementById("version16").checked ? "&is16=1" : "")
+                + (document.getElementById("use17").checked ? "&use17=1" : "")
+                + ((!is14 && document.getElementById("noFlags").checked) ? "&flag=0" : "");
+        });
+    </script>
+    <script defer async src="/counter.js"></script>
+</body>
+
+</html>
